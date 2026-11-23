@@ -1,0 +1,136 @@
+@model IEnumerable<Reclamation>
+@{
+    ViewData["Title"] = "Mes réclamations";
+}
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+    <div class="page-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+        <div>
+            <span class="eyebrow">Espace utilisateur</span>
+            <h1 class="page-title">Mes réclamations</h1>
+            <p class="page-subtitle">Consultez, modifiez et suivez toutes vos demandes.</p>
+        </div>
+        <a class="btn btn-primary" asp-controller="Reclamation" asp-action="Create">
+            <i class="bi bi-plus-lg me-2"></i>Nouvelle réclamation
+        </a>
+    </div>
+
+    <section class="hd-card">
+        <div class="hd-card-header">
+            <div>
+                <h2>Liste des réclamations</h2>
+                <p>Seules vos réclamations sont affichées ici.</p>
+            </div>
+            <span class="badge-role">@Model.Count() au total</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="hd-table">
+                <thead>
+                    <tr>
+                        <th>Référence</th>
+                        <th>Objet</th>
+                        <th>Type</th>
+                        <th>Créée le</th>
+                        <th>Statut</th>
+                        <th>Décision</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.Code</td>
+                                <td>@item.Titre</td>
+                                <td>@item.Type</td>
+                                <td>@item.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                <td><partial name="_StatusBadge" model="item.Status" /></td>
+                                <td>
+                                    @if (item.Status == ReclamationStatus.Resolue)
+                                    {
+                                        if (item.IsApproved == true)
+                                        {
+                                            <span class="status-badge status-resolved">Approuvée</span>
+                                        }
+                                        else if (item.IsApproved == false)
+                                        {
+                                            <span class="status-badge status-pending">Rejetée</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">En attente de décision</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap justify-content-end gap-1">
+                                        <a class="btn btn-sm btn-outline-primary" title="Détails"
+                                           asp-controller="Reclamation" asp-action="Details" asp-route-id="@item.Id">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+
+                                        @if (item.Status == ReclamationStatus.PasEncoreTraitee)
+                                        {
+                                            <a class="btn btn-sm btn-outline-secondary" title="Modifier"
+                                               asp-controller="Reclamation" asp-action="Edit" asp-route-id="@item.Id">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form asp-controller="Reclamation" asp-action="Delete" asp-route-id="@item.Id"
+                                                  method="post" onsubmit="return confirm('Voulez-vous vraiment supprimer cette réclamation ?');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        }
+
+                                        @if (item.Status == ReclamationStatus.Resolue)
+                                        {
+                                            <form asp-controller="Reclamation" asp-action="Approve" asp-route-id="@item.Id" method="post">
+                                                <button type="submit" class="btn btn-sm btn-success" title="Approuver">
+                                                    <i class="bi bi-hand-thumbs-up"></i>
+                                                </button>
+                                            </form>
+                                            <form asp-controller="Reclamation" asp-action="Reject" asp-route-id="@item.Id" method="post">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Rejeter">
+                                                    <i class="bi bi-hand-thumbs-down"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <span class="empty-icon"><i class="bi bi-inbox"></i></span>
+                                    <h3 class="h6 mt-3 mb-1">Aucune réclamation</h3>
+                                    <p class="text-muted small mb-0">
+                                        Créez votre première réclamation pour commencer le suivi.
+                                    </p>
+                                    <a class="btn btn-primary btn-sm mt-3" asp-controller="Reclamation" asp-action="Create">
+                                        <i class="bi bi-plus-lg me-1"></i>Créer une réclamation
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="table-footer d-flex flex-wrap justify-content-between gap-2">
+            <span>Modification et suppression possibles uniquement avant la prise en charge.</span>
+            <span>Approbation possible uniquement pour les réclamations résolues.</span>
+        </div>
+    </section>
+</div>

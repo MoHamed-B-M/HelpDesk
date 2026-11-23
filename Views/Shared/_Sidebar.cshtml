@@ -1,0 +1,83 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    var isSignedIn = SignInManager.IsSignedIn(User);
+    var isTechnician = User.IsInRole("Technicien");
+    var dashboardAction = !isSignedIn ? "Index" : isTechnician ? "TechnicianDashboard" : "UserDashboard";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+
+    var dashboardActive = currentController != "Reclamation" && currentAction == dashboardAction ? "active" : "";
+    var complaintsActive = currentController == "Reclamation" ? "active" : "";
+    var profileActive = currentAction == "Profile" ? "active" : "";
+}
+<div class="sidebar-inner">
+    <a class="sidebar-brand" asp-controller="Home" asp-action="Index">
+        <span class="brand-mark"><i class="bi bi-headset"></i></span>
+        <span class="brand-text">
+            Help<span class="brand-accent">Desk</span>
+            <small>Centre de support</small>
+        </span>
+    </a>
+
+    <nav class="sidebar-nav" aria-label="Navigation principale">
+        <p class="sidebar-section">Navigation</p>
+
+        <a class="sidebar-link @dashboardActive" asp-controller="Home" asp-action="@dashboardAction">
+            <i class="bi bi-grid-1x2"></i><span>Tableau de bord</span>
+        </a>
+
+        @if (!isTechnician)
+        {
+            <a class="sidebar-link @complaintsActive"
+               asp-controller="@(isSignedIn ? "Reclamation" : "Account")"
+               asp-action="@(isSignedIn ? "Index" : "Login")">
+                <i class="bi bi-chat-square-text"></i><span>Mes réclamations</span>
+            </a>
+        }
+
+        @if (isTechnician || !isSignedIn)
+        {
+            <a class="sidebar-link @complaintsActive"
+               asp-controller="@(isSignedIn ? "Home" : "Account")"
+               asp-action="@(isSignedIn ? "TechnicianDashboard" : "Login")"
+               asp-fragment="@(isSignedIn ? "reclamations" : null)">
+                <i class="bi bi-clipboard2-check"></i><span>Toutes les réclamations</span>
+            </a>
+        }
+
+        <p class="sidebar-section mt-4">Compte</p>
+
+        <a class="sidebar-link @profileActive" asp-controller="Account" asp-action="@(isSignedIn ? "Profile" : "Login")">
+            <i class="bi bi-person-circle"></i><span>Profil</span>
+        </a>
+
+        @if (isSignedIn)
+        {
+            <form asp-controller="Account" asp-action="Logout" method="post" class="mt-1">
+                <button type="submit" class="sidebar-link sidebar-logout w-100 border-0 bg-transparent text-start">
+                    <i class="bi bi-box-arrow-left"></i><span>Déconnexion</span>
+                </button>
+            </form>
+        }
+        else
+        {
+            <a class="sidebar-link" asp-controller="Account" asp-action="Login">
+                <i class="bi bi-box-arrow-in-right"></i><span>Se connecter</span>
+            </a>
+            <a class="sidebar-link" asp-controller="Account" asp-action="Register">
+                <i class="bi bi-person-plus"></i><span>S'inscrire</span>
+            </a>
+        }
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="sidebar-tip">
+            <i class="bi bi-lightbulb"></i>
+            <div>
+                <strong>Besoin d'aide ?</strong>
+                <span>Décrivez votre problème, nous nous en occupons.</span>
+            </div>
+        </div>
+    </div>
+</div>

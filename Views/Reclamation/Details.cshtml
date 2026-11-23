@@ -1,0 +1,165 @@
+@model Reclamation
+@{
+    ViewData["Title"] = "Détails de la réclamation";
+}
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+    <div class="page-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+        <div>
+            <span class="eyebrow">Espace utilisateur</span>
+            <h1 class="page-title">@Model.Code</h1>
+            <p class="page-subtitle mt-2"><partial name="_StatusBadge" model="Model.Status" /></p>
+        </div>
+        <a class="btn btn-outline-secondary" asp-controller="Reclamation" asp-action="Index">
+            <i class="bi bi-arrow-left me-2"></i>Retour à la liste
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <article class="hd-card mb-4">
+                <div class="hd-card-header">
+                    <div>
+                        <h2>@Model.Titre</h2>
+                        <p>Détails de la demande déposée le @Model.CreatedAt.ToString("dd/MM/yyyy à HH:mm").</p>
+                    </div>
+                    <i class="bi bi-file-earmark-text fs-4 text-primary"></i>
+                </div>
+                <div class="hd-card-body">
+                    <dl class="row mb-4">
+                        <dt class="col-sm-4 text-muted fw-normal">Référence</dt>
+                        <dd class="col-sm-8 fw-semibold">@Model.Code</dd>
+
+                        <dt class="col-sm-4 text-muted fw-normal">Type</dt>
+                        <dd class="col-sm-8">@Model.Type</dd>
+
+                        <dt class="col-sm-4 text-muted fw-normal">Déposée par</dt>
+                        <dd class="col-sm-8">@Model.User?.FullName</dd>
+
+                        <dt class="col-sm-4 text-muted fw-normal">Technicien assigné</dt>
+                        <dd class="col-sm-8">@(Model.Technician?.FullName ?? "Non assigné")</dd>
+
+                        <dt class="col-sm-4 text-muted fw-normal">Dernière mise à jour</dt>
+                        <dd class="col-sm-8">
+                            @(Model.UpdatedAt?.ToString("dd/MM/yyyy à HH:mm") ?? "Aucune mise à jour")
+                        </dd>
+                    </dl>
+
+                    <h3 class="h6 fw-bold">Description</h3>
+                    <p class="text-muted mb-0" style="white-space: pre-line;">@Model.Description</p>
+                </div>
+            </article>
+
+            <article class="hd-card">
+                <div class="hd-card-header">
+                    <div>
+                        <h2>Actions correctives</h2>
+                        <p>Interventions enregistrées par le service technique.</p>
+                    </div>
+                    <i class="bi bi-tools fs-4 text-primary"></i>
+                </div>
+                <div class="hd-card-body">
+                    @if (Model.CorrectiveActions.Any())
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var action in Model.CorrectiveActions.OrderByDescending(a => a.CreatedAt))
+                            {
+                                <div class="list-group-item px-0">
+                                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                                        <strong>@action.ActionType</strong>
+                                        <span class="text-muted small">@action.CreatedAt.ToString("dd/MM/yyyy")</span>
+                                    </div>
+                                    <p class="text-muted small mb-1">@action.Description</p>
+                                    <span class="text-muted small">
+                                        <i class="bi bi-person me-1"></i>@action.Technician?.FullName
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-light border mb-0">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Aucune action corrective n'a encore été enregistrée pour cette réclamation.
+                        </div>
+                    }
+                </div>
+            </article>
+        </div>
+
+        <div class="col-lg-4">
+            <article class="hd-card">
+                <div class="hd-card-header">
+                    <div>
+                        <h2>Décision</h2>
+                        <p>Disponible une fois la réclamation résolue.</p>
+                    </div>
+                </div>
+                <div class="hd-card-body">
+                    @if (Model.Status == ReclamationStatus.Resolue)
+                    {
+                        if (Model.IsApproved == true)
+                        {
+                            <div class="alert alert-success mb-3">
+                                <i class="bi bi-hand-thumbs-up me-2"></i>Vous avez approuvé cette résolution.
+                            </div>
+                        }
+                        else if (Model.IsApproved == false)
+                        {
+                            <div class="alert alert-danger mb-3">
+                                <i class="bi bi-hand-thumbs-down me-2"></i>Vous avez rejeté cette résolution.
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info mb-3">
+                                <i class="bi bi-hourglass-split me-2"></i>En attente de votre décision.
+                            </div>
+                        }
+
+                        <div class="d-grid gap-2">
+                            <form asp-controller="Reclamation" asp-action="Approve" asp-route-id="@Model.Id" method="post">
+                                <button type="submit" class="btn btn-success w-100">
+                                    <i class="bi bi-hand-thumbs-up me-2"></i>Approuver
+                                </button>
+                            </form>
+                            <form asp-controller="Reclamation" asp-action="Reject" asp-route-id="@Model.Id" method="post">
+                                <button type="submit" class="btn btn-outline-danger w-100">
+                                    <i class="bi bi-hand-thumbs-down me-2"></i>Rejeter
+                                </button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-light border mb-0">
+                            <i class="bi bi-lock me-2"></i>
+                            L'approbation sera disponible lorsque la réclamation sera résolue.
+                        </div>
+                    }
+                </div>
+            </article>
+
+            @if (Model.Status == ReclamationStatus.PasEncoreTraitee)
+            {
+                <article class="hd-card mt-4">
+                    <div class="hd-card-header">
+                        <h2>Gestion</h2>
+                    </div>
+                    <div class="hd-card-body d-grid gap-2">
+                        <a class="btn btn-outline-primary" asp-controller="Reclamation" asp-action="Edit" asp-route-id="@Model.Id">
+                            <i class="bi bi-pencil me-2"></i>Modifier
+                        </a>
+                        <form asp-controller="Reclamation" asp-action="Delete" asp-route-id="@Model.Id"
+                              method="post" onsubmit="return confirm('Voulez-vous vraiment supprimer cette réclamation ?');">
+                            <button type="submit" class="btn btn-outline-danger w-100">
+                                <i class="bi bi-trash me-2"></i>Supprimer
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</div>

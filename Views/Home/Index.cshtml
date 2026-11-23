@@ -1,0 +1,149 @@
+﻿@{
+    ViewData["Title"] = "Accueil";
+}
+
+<section class="hero">
+    <div class="container-fluid px-3 px-lg-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="hero-badge"><i class="bi bi-stars"></i> Votre centre de support, simplement</span>
+                <h1 class="hero-title">
+                    Chaque réclamation mérite<br />
+                    <span>une réponse claire et rapide.</span>
+                </h1>
+                <p class="hero-text">
+                    HelpDesk centralise les demandes de vos utilisateurs, suit leur progression et aide vos
+                    techniciens à intervenir au bon moment — le tout dans une interface intuitive qui va à l'essentiel.
+                </p>
+                <div class="d-flex flex-column flex-sm-row gap-3">
+                    <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Login">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+                    </a>
+                    <a class="btn btn-outline-primary btn-lg" asp-controller="Account" asp-action="Register">
+                        S'inscrire
+                    </a>
+                </div>
+                <ul class="hero-points">
+                    <li><i class="bi bi-check-circle-fill"></i> Création en quelques clics</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Suivi en temps réel</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Historique complet</li>
+                </ul>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="hero-visual" aria-hidden="true">
+                    <div class="mock-window">
+                        <div class="mock-header">
+                            <div class="mock-dots"><span></span><span></span><span></span></div>
+                            <span class="mock-title">HelpDesk · Vue d'ensemble</span>
+                        </div>
+                        <div class="mock-body">
+                            <div class="mock-grid">
+                                <div class="mock-stat"><span>Total</span><strong>24</strong></div>
+                                <div class="mock-stat"><span>En cours</span><strong>08</strong></div>
+                                <div class="mock-stat"><span>Résolues</span><strong>14</strong></div>
+                            </div>
+                            <div class="mock-list">
+                                <div class="mock-list-head">
+                                    <span>Réclamations récentes</span>
+                                    <span class="badge-role">3 nouvelles</span>
+                                </div>
+                                <div class="mock-row">
+                                    <span class="mock-square"></span>
+                                    <span class="mock-label">Imprimante indisponible</span>
+                                    <span class="status-badge status-progress">En cours</span>
+                                </div>
+                                <div class="mock-row">
+                                    <span class="mock-square"></span>
+                                    <span class="mock-label">Accès VPN bloqué</span>
+                                    <span class="status-badge status-resolved">Résolue</span>
+                                </div>
+                                <div class="mock-row">
+                                    <span class="mock-square"></span>
+                                    <span class="mock-label">Mot de passe à réinitialiser</span>
+                                    <span class="status-badge status-pending">À traiter</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container-fluid px-3 px-lg-4 py-5">
+    <div class="text-center mb-5">
+        <span class="eyebrow">Pourquoi HelpDesk</span>
+        <h2 class="section-title mb-2">Un flux de support pensé pour tout le monde</h2>
+        <p class="section-subtitle mb-0">Des outils simples pour les utilisateurs, de la visibilité pour les techniciens.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+            <article class="hd-card feature-card">
+                <span class="feature-icon"><i class="bi bi-pencil-square"></i></span>
+                <h3>Déclarez sans effort</h3>
+                <p>Décrivez votre problème, ajoutez son type et laissez le système s'occuper du reste. Aucune paperasse, aucune perte de temps.</p>
+            </article>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <article class="hd-card feature-card">
+                <span class="feature-icon"><i class="bi bi-activity"></i></span>
+                <h3>Suivez chaque étape</h3>
+                <p>Retrouvez vos réclamations et leur statut à tout moment, de la prise en charge jusqu'à la résolution.</p>
+            </article>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <article class="hd-card feature-card">
+                <span class="feature-icon"><i class="bi bi-tools"></i></span>
+                <h3>Intervenez efficacement</h3>
+                <p>Les techniciens disposent d'une vue consolidée des demandes, des priorités et des actions à mener.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="container-fluid px-3 px-lg-4 pb-5">
+    <div class="hd-card p-4 p-lg-5">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-5">
+                <span class="eyebrow">Comment ça marche</span>
+                <h2 class="section-title mb-2">Trois étapes, zéro complication</h2>
+                <p class="section-subtitle mb-0">Un parcours clair du premier signalement jusqu'à la clôture du ticket.</p>
+            </div>
+            <div class="col-lg-7">
+                <div class="row g-4">
+                    <div class="col-sm-4">
+                        <span class="step-number">1</span>
+                        <h3 class="h6 mt-3 mb-1">Créez</h3>
+                        <p class="text-muted small mb-0">Décrivez le problème depuis votre espace utilisateur.</p>
+                    </div>
+                    <div class="col-sm-4">
+                        <span class="step-number">2</span>
+                        <h3 class="h6 mt-3 mb-1">Suivez</h3>
+                        <p class="text-muted small mb-0">Consultez l'avancement et les mises à jour en un coup d'œil.</p>
+                    </div>
+                    <div class="col-sm-4">
+                        <span class="step-number">3</span>
+                        <h3 class="h6 mt-3 mb-1">Résolvez</h3>
+                        <p class="text-muted small mb-0">Le technicien traite et clôt la demande avec son action corrective.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container-fluid px-3 px-lg-4 pb-5">
+    <div class="cta-band d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
+        <div>
+            <h2 class="mb-1">Prêt à simplifier votre support ?</h2>
+            <p class="mb-0">Rejoignez HelpDesk et gardez le contrôle sur chaque demande.</p>
+        </div>
+        <div class="d-flex flex-column flex-sm-row gap-3">
+            <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Register">Créer un compte</a>
+            <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Login">Se connecter</a>
+        </div>
+    </div>
+</section>

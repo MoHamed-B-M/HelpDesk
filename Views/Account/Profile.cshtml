@@ -1,0 +1,64 @@
+@model ApplicationUser
+@{
+    ViewData["Title"] = "Mon profil";
+    var initials = string.Concat((Model.FullName ?? string.Empty)
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2)
+        .Select(part => char.ToUpperInvariant(part[0])));
+    if (string.IsNullOrWhiteSpace(initials))
+    {
+        initials = "HD";
+    }
+}
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+    <div class="page-heading">
+        <span class="eyebrow">Compte</span>
+        <h1 class="page-title">Mon profil</h1>
+        <p class="page-subtitle">Informations associées à votre compte HelpDesk.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <article class="hd-card hd-card-body text-center">
+                <span class="avatar mx-auto" style="width: 72px; height: 72px; border-radius: 20px; font-size: 1.5rem;">@initials</span>
+                <h2 class="h5 mt-3 mb-1">@Model.FullName</h2>
+                <span class="badge-role">@Model.Role</span>
+                <hr />
+                <p class="text-muted small mb-0">
+                    <i class="bi bi-shield-check me-1"></i>
+                    Votre compte est actif et prêt à être utilisé.
+                </p>
+            </article>
+        </div>
+
+        <div class="col-lg-8">
+            <article class="hd-card">
+                <div class="hd-card-header">
+                    <div>
+                        <h2>Informations personnelles</h2>
+                        <p>Détails enregistrés lors de votre inscription.</p>
+                    </div>
+                    <i class="bi bi-person-badge fs-4 text-primary"></i>
+                </div>
+                <div class="hd-card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 text-muted fw-normal">Nom complet</dt>
+                        <dd class="col-sm-8 fw-semibold">@Model.FullName</dd>
+                        <dt class="col-sm-4 text-muted fw-normal">Adresse email</dt>
+                        <dd class="col-sm-8 fw-semibold">@Model.Email</dd>
+                        <dt class="col-sm-4 text-muted fw-normal">Rôle</dt>
+                        <dd class="col-sm-8"><span class="badge-role">@Model.Role</span></dd>
+                        <dt class="col-sm-4 text-muted fw-normal">Identifiant</dt>
+                        <dd class="col-sm-8 text-break small text-muted">@Model.Id</dd>
+                    </dl>
+                </div>
+            </article>
+
+            <div class="alert alert-light border mt-4 mb-0">
+                <i class="bi bi-info-circle me-2"></i>
+                La modification des informations du profil sera disponible prochainement.
+            </div>
+        </div>
+    </div>
+</div>

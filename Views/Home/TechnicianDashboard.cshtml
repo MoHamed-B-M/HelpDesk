@@ -1,0 +1,97 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@{
+    ViewData["Title"] = "Toutes les réclamations";
+    var currentUser = await UserManager.GetUserAsync(User);
+    var firstName = string.IsNullOrWhiteSpace(currentUser?.FullName)
+        ? "technicien"
+        : currentUser!.FullName.Split(' ')[0];
+}
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+    <div class="page-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+        <div>
+            <span class="eyebrow">Espace technicien</span>
+            <h1 class="page-title">Bonjour, @firstName 🛠️</h1>
+            <p class="page-subtitle">Vue d'ensemble de toutes les réclamations déposées sur la plateforme.</p>
+        </div>
+        <span class="badge-role"><i class="bi bi-broadcast me-1"></i>Supervision active</span>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-xl-4">
+            <article class="hd-card stat-card stat-card-primary">
+                <span class="stat-icon"><i class="bi bi-clipboard2-data"></i></span>
+                <p class="stat-label">Total des réclamations</p>
+                <div class="stat-value">@(ViewBag.TotalReclamations ?? "—")</div>
+                <p class="stat-hint">Toutes les demandes enregistrées</p>
+            </article>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <article class="hd-card stat-card stat-card-info">
+                <span class="stat-icon"><i class="bi bi-person-plus"></i></span>
+                <p class="stat-label">Non assignées</p>
+                <div class="stat-value">@(ViewBag.UnassignedReclamations ?? "—")</div>
+                <p class="stat-hint">En attente de prise en charge</p>
+            </article>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <article class="hd-card stat-card stat-card-warning">
+                <span class="stat-icon"><i class="bi bi-gear-wide-connected"></i></span>
+                <p class="stat-label">En cours</p>
+                <div class="stat-value">@(ViewBag.InProgressReclamations ?? "—")</div>
+                <p class="stat-hint">Actuellement traitées</p>
+            </article>
+        </div>
+    </div>
+
+    <section class="hd-card" id="reclamations">
+        <div class="hd-card-header">
+            <div>
+                <h2>Toutes les réclamations</h2>
+                <p>Demandes des utilisateurs, leur statut et les actions possibles.</p>
+            </div>
+            <span class="badge-role"><i class="bi bi-list-check me-1"></i>File de traitement</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="hd-table">
+                <thead>
+                    <tr>
+                        <th>Réclamation</th>
+                        <th>Utilisateur</th>
+                        <th>Statut</th>
+                        <th>Technicien</th>
+                        <th>Date</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-muted">—</td>
+                        <td class="text-muted">—</td>
+                        <td><span class="status-badge status-pending">Pas encore traitée</span></td>
+                        <td class="text-muted">Non assignée</td>
+                        <td class="text-muted">—</td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-primary" disabled
+                                    title="Disponible prochainement">
+                                <i class="bi bi-gear me-1"></i>Action
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" class="border-0 text-center text-muted small py-3">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Aperçu de la table — les réclamations réelles s'afficheront ici.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="table-footer d-flex flex-wrap justify-content-between gap-2">
+            <span>Liste complète des demandes</span>
+            <span><i class="bi bi-arrow-clockwise me-1"></i>Actualisation automatique à venir</span>
+        </div>
+    </section>
+</div>

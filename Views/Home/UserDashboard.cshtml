@@ -1,0 +1,119 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@model IEnumerable<Reclamation>
+@{
+    ViewData["Title"] = "Tableau de bord";
+    var currentUser = await UserManager.GetUserAsync(User);
+    var firstName = string.IsNullOrWhiteSpace(currentUser?.FullName)
+        ? "collègue"
+        : currentUser!.FullName.Split(' ')[0];
+}
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+    <div class="page-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+        <div>
+            <span class="eyebrow">Espace utilisateur</span>
+            <h1 class="page-title">Bonjour, @firstName 👋</h1>
+            <p class="page-subtitle">Retrouvez ici l'état de vos réclamations et créez-en de nouvelles.</p>
+        </div>
+        <a class="btn btn-primary" asp-controller="Reclamation" asp-action="Create">
+            <i class="bi bi-plus-lg me-2"></i>Créer une nouvelle réclamation
+        </a>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-xl-4">
+            <article class="hd-card stat-card stat-card-primary">
+                <span class="stat-icon"><i class="bi bi-chat-square-text"></i></span>
+                <p class="stat-label">Total des réclamations</p>
+                <div class="stat-value">@ViewBag.TotalReclamations</div>
+                <p class="stat-hint">Toutes vos demandes confondues</p>
+            </article>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <article class="hd-card stat-card stat-card-warning">
+                <span class="stat-icon"><i class="bi bi-hourglass-split"></i></span>
+                <p class="stat-label">En cours</p>
+                <div class="stat-value">@ViewBag.InProgressReclamations</div>
+                <p class="stat-hint">Prises en charge par un technicien</p>
+            </article>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <article class="hd-card stat-card stat-card-success">
+                <span class="stat-icon"><i class="bi bi-check2-circle"></i></span>
+                <p class="stat-label">Résolues</p>
+                <div class="stat-value">@ViewBag.ResolvedReclamations</div>
+                <p class="stat-hint">Traitées et clôturées</p>
+            </article>
+        </div>
+    </div>
+
+    <section class="hd-card" id="reclamations">
+        <div class="hd-card-header">
+            <div>
+                <h2>Mes dernières réclamations</h2>
+                <p>Vos 5 demandes les plus récentes.</p>
+            </div>
+            <a class="btn btn-sm btn-outline-primary" asp-controller="Reclamation" asp-action="Index">
+                <i class="bi bi-list me-1"></i>Voir toutes mes réclamations
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="hd-table">
+                <thead>
+                    <tr>
+                        <th>Référence</th>
+                        <th>Objet</th>
+                        <th>Type</th>
+                        <th>Date</th>
+                        <th>Statut</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.Code</td>
+                                <td>@item.Titre</td>
+                                <td>@item.Type</td>
+                                <td>@item.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                <td><partial name="_StatusBadge" model="item.Status" /></td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-primary"
+                                       asp-controller="Reclamation" asp-action="Details" asp-route-id="@item.Id">
+                                        <i class="bi bi-eye me-1"></i>Détails
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <span class="empty-icon"><i class="bi bi-inbox"></i></span>
+                                    <h3 class="h6 mt-3 mb-1">Aucune réclamation pour le moment</h3>
+                                    <p class="text-muted small mb-0">
+                                        Vos demandes apparaîtront ici avec leur statut dès que vous en créerez une.
+                                    </p>
+                                    <a class="btn btn-primary btn-sm mt-3" asp-controller="Reclamation" asp-action="Create">
+                                        <i class="bi bi-plus-lg me-1"></i>Créer une réclamation
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="table-footer d-flex flex-wrap justify-content-between gap-2">
+            <span>@Model.Count() réclamation(s) affichée(s) sur @ViewBag.TotalReclamations</span>
+            <span><i class="bi bi-shield-check me-1"></i>Vos réclamations restent privées</span>
+        </div>
+    </section>
+</div>

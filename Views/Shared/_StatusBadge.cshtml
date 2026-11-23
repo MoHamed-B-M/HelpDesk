@@ -1,0 +1,15 @@
+@model ReclamationStatus
+@{
+    var (label, cssClass) = Model switch
+    {
+        ReclamationStatus.PasEncoreTraitee => ("Pas encore traitée", "status-pending"),
+        ReclamationStatus.EnCoursDeTraitement => ("En cours de traitement", "status-progress"),
+        ReclamationStatus.Resolue => ("Résolue", "status-resolved"),
+        ReclamationStatus.PasDeSolution => ("Pas de solution", "status-neutral"),
+        ReclamationStatus.Approuvee => ("Approuvée", "status-resolved"),
+        ReclamationStatus.Desapprouvee => ("Désapprouvée", "status-pending"),
+        ReclamationStatus.Cloturee => ("Clôturée", "status-neutral"),
+        _ => (Model.ToString(), "status-neutral")
+    };
+}
+<span class="status-badge @cssClass">@label</span>

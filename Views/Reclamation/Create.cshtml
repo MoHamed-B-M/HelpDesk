@@ -1,0 +1,76 @@
+@model ReclamationViewModel
+@{
+    ViewData["Title"] = "Nouvelle réclamation";
+}
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+    <div class="page-heading">
+        <span class="eyebrow">Espace utilisateur</span>
+        <h1 class="page-title">Nouvelle réclamation</h1>
+        <p class="page-subtitle">Décrivez votre problème ; un code unique sera généré automatiquement.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <article class="hd-card">
+                <div class="hd-card-header">
+                    <div>
+                        <h2>Informations de la réclamation</h2>
+                        <p>Les champs marqués d'un astérisque sont obligatoires.</p>
+                    </div>
+                    <i class="bi bi-pencil-square fs-4 text-primary"></i>
+                </div>
+                <div class="hd-card-body">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <form asp-controller="Reclamation" asp-action="Create" method="post">
+                        <div class="mb-3">
+                            <label asp-for="Titre" class="form-label"></label>
+                            <input asp-for="Titre" class="form-control" placeholder="Ex. : Imprimante indisponible au 2e étage" />
+                            <span asp-validation-for="Titre" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Type" class="form-label"></label>
+                            <select asp-for="Type" class="form-select">
+                                <option value="">-- Sélectionnez un type --</option>
+                                <option value="Matériel">Matériel</option>
+                                <option value="Logiciel">Logiciel</option>
+                                <option value="Réseau">Réseau</option>
+                                <option value="Accès">Accès</option>
+                                <option value="Autre">Autre</option>
+                            </select>
+                            <span asp-validation-for="Type" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Description" class="form-label"></label>
+                            <textarea asp-for="Description" class="form-control" rows="6"
+                                      placeholder="Décrivez le problème, le contexte et l'impact rencontré..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check2-circle me-2"></i>Créer la réclamation
+                            </button>
+                            <a class="btn btn-outline-secondary" asp-controller="Reclamation" asp-action="Index">
+                                Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </article>
+
+            <div class="alert alert-light border mt-4 mb-0">
+                <i class="bi bi-info-circle me-2"></i>
+                Le référentiel de la réclamation (ex. <strong>HD-2026-001</strong>) est attribué automatiquement.
+                Son statut initial est <strong>Pas encore traitée</strong>.
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
