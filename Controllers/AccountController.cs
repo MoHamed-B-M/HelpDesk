@@ -54,12 +54,12 @@ public class AccountController : Controller
         }
 
         var user = await _userManager.FindByEmailAsync(model.Email);
-        if (user is not null && await _userManager.IsInRoleAsync(user, "Technicien"))
+        if (user is not null)
         {
-            return RedirectToAction("TechnicianDashboard", "Home");
+            return await RedirectToDashboardAsync(user);
         }
 
-        return RedirectToAction("UserDashboard", "Home");
+        return RedirectToAction("Dashboard", "User");
     }
 
     [AllowAnonymous]
@@ -101,7 +101,7 @@ public class AccountController : Controller
         await _userManager.AddToRoleAsync(user, "Utilisateur");
         await _signInManager.SignInAsync(user, isPersistent: false);
 
-        return RedirectToAction("UserDashboard", "Home");
+        return await RedirectToDashboardAsync(user);
     }
 
     [Authorize]
@@ -131,5 +131,27 @@ public class AccountController : Controller
     public IActionResult AccessDenied()
     {
         return View();
+    }
+
+    private async Task<IActionResult> RedirectToDashboardAsync(ApplicationUser user)
+    {
+        var roles = await _userManager.GetRolesAsync(user);
+
+        if (roles.Contains("Admin"))
+        {
+            return RedirectToAction("Dashboard", "Admin");
+        }
+
+        if (roles.Contains("Technicien"))
+        {
+            return RedirectToAction("Dashboard", "Technician");
+        }
+
+        if (roles.Contains("Utilisateur"))
+        {
+            return RedirectToAction("Dashboard", "User");
+        }
+
+        return RedirectToAction("Dashboard", "User");
     }
 }

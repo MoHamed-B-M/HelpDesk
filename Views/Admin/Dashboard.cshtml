@@ -1,0 +1,245 @@
+@using System.Text.Json
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Administration";
+}
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+    <div class="page-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+        <div>
+            <span class="eyebrow">Administration</span>
+            <h1 class="page-title">Espace Administrateur</h1>
+            <p class="page-subtitle">Vue d'ensemble des utilisateurs et des réclamations de la plateforme.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary" asp-controller="Admin" asp-action="Users">
+                <i class="bi bi-people me-2"></i>Gérer les utilisateurs
+            </a>
+            <a class="btn btn-primary" asp-controller="Admin" asp-action="Complaints">
+                <i class="bi bi-clipboard2-check me-2"></i>Toutes les réclamations
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <article class="hd-card stat-card stat-card-primary">
+                <span class="stat-icon"><i class="bi bi-people"></i></span>
+                <p class="stat-label">Utilisateurs</p>
+                <div class="stat-value">@Model.TotalUsers</div>
+                <p class="stat-hint">Comptes enregistrés</p>
+            </article>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <article class="hd-card stat-card stat-card-info">
+                <span class="stat-icon"><i class="bi bi-tools"></i></span>
+                <p class="stat-label">Techniciens</p>
+                <div class="stat-value">@Model.TotalTechnicians</div>
+                <p class="stat-hint">Membres de l'équipe support</p>
+            </article>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <article class="hd-card stat-card stat-card-warning">
+                <span class="stat-icon"><i class="bi bi-chat-square-text"></i></span>
+                <p class="stat-label">Réclamations</p>
+                <div class="stat-value">@Model.TotalComplaints</div>
+                <p class="stat-hint">Toutes les demandes</p>
+            </article>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <article class="hd-card stat-card stat-card-success">
+                <span class="stat-icon"><i class="bi bi-hourglass-split"></i></span>
+                <p class="stat-label">Ouvertes</p>
+                <div class="stat-value">@Model.OpenComplaints</div>
+                <p class="stat-hint">Statut différent de clôturée</p>
+            </article>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <section class="hd-card chart-card h-100">
+                <div class="hd-card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div>
+                        <h2>Répartition par type</h2>
+                        <p>Types de réclamations sur l'ensemble de la plateforme.</p>
+                    </div>
+                    <span class="chart-pill"><i class="bi bi-pie-chart me-1"></i>@Model.TotalComplaints au total</span>
+                </div>
+                <div class="chart-body">
+                    <div class="chart-canvas-wrap chart-canvas-wrap--pie">
+                        <canvas id="adminTypeChart" role="img"
+                                aria-label="Répartition de toutes les réclamations par type"></canvas>
+                        <p id="adminTypeChartEmpty" class="chart-empty" hidden>
+                            Aucune réclamation à afficher pour le moment.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-6">
+            <section class="hd-card h-100">
+                <div class="hd-card-header">
+                    <div>
+                        <h2>Utilisateurs récents</h2>
+                        <p>Les derniers comptes enregistrés.</p>
+                    </div>
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Admin" asp-action="Users">Voir tout</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="hd-table">
+                        <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th>Email</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.RecentUsers.Any())
+                            {
+                                foreach (var user in Model.RecentUsers)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@user.FullName</td>
+                                        <td class="text-muted">@user.Email</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-4">Aucun utilisateur.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-xl-6">
+            <section class="hd-card h-100">
+                <div class="hd-card-header">
+                    <div>
+                        <h2>Réclamations récentes</h2>
+                        <p>Les dernières demandes déposées.</p>
+                    </div>
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Admin" asp-action="Complaints">Voir tout</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="hd-table">
+                        <thead>
+                            <tr>
+                                <th>Référence</th>
+                                <th>Objet</th>
+                                <th>Créateur</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.RecentComplaints.Any())
+                            {
+                                foreach (var complaint in Model.RecentComplaints)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@complaint.Code</td>
+                                        <td>@complaint.Titre</td>
+                                        <td>@complaint.User?.FullName</td>
+                                        <td><partial name="_StatusBadge" model="complaint.Status" /></td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">Aucune réclamation.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            const canvas = document.getElementById('adminTypeChart');
+            const emptyMessage = document.getElementById('adminTypeChartEmpty');
+            if (!canvas || typeof Chart === 'undefined') return;
+
+            const chartData = @Html.Raw(JsonSerializer.Serialize(Model.TypeChartData));
+
+            if (!chartData.length) {
+                canvas.style.display = 'none';
+                if (emptyMessage) emptyMessage.hidden = false;
+                return;
+            }
+
+            const palette = [
+                '#4f46e5', '#06b6d4', '#10b981', '#f59e0b',
+                '#f43f5e', '#8b5cf6', '#64748b', '#84cc16'
+            ];
+
+            const labels = chartData.map(item => item.Label);
+            const values = chartData.map(item => item.Value);
+            const colors = labels.map((_, index) => palette[index % palette.length]);
+
+            Chart.defaults.font.family = '"Inter", system-ui, sans-serif';
+            Chart.defaults.color = '#64748b';
+
+            new Chart(canvas, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: colors,
+                        borderColor: '#ffffff',
+                        borderWidth: 3,
+                        hoverOffset: 10,
+                        offset: 4,
+                        spacing: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true,
+                        duration: 900
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                boxWidth: 8,
+                                boxHeight: 8,
+                                padding: 18
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, .94)',
+                            padding: 12,
+                            cornerRadius: 10,
+                            displayColors: true,
+                            callbacks: {
+                                label: (context) =>
+                                    ` ${context.label}: ${context.parsed} réclamation(s)`
+                            }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+}

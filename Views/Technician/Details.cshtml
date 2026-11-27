@@ -1,0 +1,230 @@
+@model TechnicianDetailsViewModel
+@{
+    ViewData["Title"] = "Gérer la réclamation";
+    var complaint = Model.Complaint;
+    var canClose = complaint.IsApproved == true;
+}
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+    <div class="page-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+        <div>
+            <span class="eyebrow">Espace technicien</span>
+            <h1 class="page-title">@complaint.Code</h1>
+            <p class="page-subtitle">@complaint.Titre</p>
+        </div>
+        <a class="btn btn-outline-secondary" asp-controller="Technician" asp-action="MyReclamations">
+            <i class="bi bi-arrow-left me-2"></i>Retour à mes réclamations
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <article class="hd-card h-100">
+                <div class="hd-card-header">
+                    <div>
+                        <h2>Détails de la demande</h2>
+                        <p>Informations fournies par l'utilisateur.</p>
+                    </div>
+                    <partial name="_StatusBadge" model="complaint.Status" />
+                </div>
+                <div class="hd-card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Référence</dt>
+                        <dd class="col-sm-8 fw-semibold">@complaint.Code</dd>
+
+                        <dt class="col-sm-4">Titre</dt>
+                        <dd class="col-sm-8">@complaint.Titre</dd>
+
+                        <dt class="col-sm-4">Type</dt>
+                        <dd class="col-sm-8">@complaint.Type</dd>
+
+                        <dt class="col-sm-4">Description</dt>
+                        <dd class="col-sm-8">@complaint.Description</dd>
+
+                        <dt class="col-sm-4">Créée le</dt>
+                        <dd class="col-sm-8">@complaint.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                        @if (complaint.UpdatedAt.HasValue)
+                        {
+                            <dt class="col-sm-4">Mise à jour</dt>
+                            <dd class="col-sm-8">@complaint.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm")</dd>
+                        }
+                    </dl>
+                </div>
+            </article>
+        </div>
+
+        <div class="col-lg-5">
+            <article class="hd-card h-100">
+                <div class="hd-card-header">
+                    <div>
+                        <h2>Demandeur</h2>
+                        <p>Coordonnées de l'utilisateur concerné.</p>
+                    </div>
+                    <i class="bi bi-person-circle fs-4 text-primary"></i>
+                </div>
+                <div class="hd-card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">Nom</dt>
+                        <dd class="col-sm-7 fw-semibold">@complaint.User?.FullName</dd>
+
+                        <dt class="col-sm-5">Email</dt>
+                        <dd class="col-sm-7">@complaint.User?.Email</dd>
+
+                        <dt class="col-sm-5">Approbation</dt>
+                        <dd class="col-sm-7">
+                            @if (complaint.IsApproved.HasValue)
+                            {
+                                <span class="badge @(complaint.IsApproved.Value ? "bg-success" : "bg-warning text-dark")">
+                                    @(complaint.IsApproved.Value ? "Approuvée" : "Rejetée")
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">En attente</span>
+                            }
+                        </dd>
+                    </dl>
+
+                    <hr />
+
+                    <h3 class="h6 mb-3">Changer le statut</h3>
+                    <div class="d-flex flex-wrap gap-2">
+                        <form asp-controller="Technician" asp-action="UpdateStatus" asp-route-id="@complaint.Id" method="post">
+                            <input type="hidden" name="status" value="@ReclamationStatus.EnCoursDeTraitement" />
+                            <button type="submit" class="btn btn-sm btn-outline-info">En cours</button>
+                        </form>
+                        <form asp-controller="Technician" asp-action="UpdateStatus" asp-route-id="@complaint.Id" method="post">
+                            <input type="hidden" name="status" value="@ReclamationStatus.Resolue" />
+                            <button type="submit" class="btn btn-sm btn-outline-success">
+                                <i class="bi bi-check-lg me-1"></i>Résolue
+                            </button>
+                        </form>
+                        <form asp-controller="Technician" asp-action="UpdateStatus" asp-route-id="@complaint.Id" method="post">
+                            <input type="hidden" name="status" value="@ReclamationStatus.PasDeSolution" />
+                            <button type="submit" class="btn btn-sm btn-outline-warning">Pas de solution</button>
+                        </form>
+                    </div>
+
+                    <hr />
+
+                    <h3 class="h6 mb-3">Clôture</h3>
+                    @if (canClose)
+                    {
+                        <form asp-controller="Technician" asp-action="CloseComplaint" asp-route-id="@complaint.Id" method="post"
+                              data-confirm="Clôturer définitivement cette réclamation ?">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-lock me-2"></i>Clôturer la réclamation
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-outline-secondary" disabled
+                                title="La clôture nécessite l'approbation de l'utilisateur">
+                            <i class="bi bi-lock me-2"></i>Clôturer la réclamation
+                        </button>
+                        <p class="text-muted small mt-2 mb-0">
+                            <i class="bi bi-info-circle me-1"></i>
+                            L'utilisateur doit approuver la solution avant la clôture.
+                        </p>
+                    }
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <section class="hd-card mt-4">
+        <div class="hd-card-header">
+            <div>
+                <h2>Actions correctives</h2>
+                <p>Historique des interventions réalisées sur cette réclamation.</p>
+            </div>
+            <span class="badge-role"><i class="bi bi-tools me-1"></i>@complaint.CorrectiveActions.Count</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="hd-table">
+                <thead>
+                    <tr>
+                        <th>Type d'action</th>
+                        <th>Description</th>
+                        <th>Technicien</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (complaint.CorrectiveActions.Any())
+                    {
+                        foreach (var action in complaint.CorrectiveActions.OrderByDescending(a => a.CreatedAt))
+                        {
+                            <tr>
+                                <td class="fw-semibold">@action.ActionType</td>
+                                <td>@action.Description</td>
+                                <td>@action.Technician?.FullName</td>
+                                <td>@action.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                Aucune action corrective enregistrée pour le moment.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="hd-card mt-4">
+        <div class="hd-card-header">
+            <div>
+                <h2>Ajouter une action corrective</h2>
+                <p>Décrivez l'intervention réalisée. Le statut passera automatiquement en cours de traitement.</p>
+            </div>
+            <i class="bi bi-plus-circle fs-4 text-primary"></i>
+        </div>
+        <div class="hd-card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <form asp-controller="Technician" asp-action="AddAction" method="post">
+                <input type="hidden" asp-for="AddAction.ReclamationId" />
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="AddAction.ActionType" class="form-label"></label>
+                        <select asp-for="AddAction.ActionType" class="form-select">
+                            <option value="">-- Sélectionnez un type --</option>
+                            <option value="Diagnostic">Diagnostic</option>
+                            <option value="Réparation">Réparation</option>
+                            <option value="Configuration">Configuration</option>
+                            <option value="Remplacement">Remplacement</option>
+                            <option value="Communication">Communication</option>
+                            <option value="Autre">Autre</option>
+                        </select>
+                        <span asp-validation-for="AddAction.ActionType" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-8">
+                        <label asp-for="AddAction.Description" class="form-label"></label>
+                        <textarea asp-for="AddAction.Description" class="form-control" rows="4"
+                                  placeholder="Décrivez l'action réalisée..."></textarea>
+                        <span asp-validation-for="AddAction.Description" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-2"></i>Ajouter l'action
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

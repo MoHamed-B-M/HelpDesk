@@ -152,7 +152,7 @@
                             <i class="bi bi-pencil me-2"></i>Modifier
                         </a>
                         <form asp-controller="Reclamation" asp-action="Delete" asp-route-id="@Model.Id"
-                              method="post" onsubmit="return confirm('Voulez-vous vraiment supprimer cette réclamation ?');">
+                              method="post" data-confirm="Voulez-vous vraiment supprimer cette réclamation ?">
                             <button type="submit" class="btn btn-outline-danger w-100">
                                 <i class="bi bi-trash me-2"></i>Supprimer
                             </button>

@@ -1,0 +1,75 @@
+@model ReclamationCreateViewModel
+@{
+    ViewData["Title"] = "Nouvelle Réclamation";
+}
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+    <div class="page-heading">
+        <span class="eyebrow">Espace utilisateur</span>
+        <h1 class="page-title">Nouvelle Réclamation</h1>
+        <p class="page-subtitle">Décrivez votre problème, un technicien prendra le relais.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <article class="hd-card">
+                <div class="hd-card-header">
+                    <div>
+                        <h2>Informations de la demande</h2>
+                        <p>Tous les champs sont obligatoires.</p>
+                    </div>
+                    <i class="bi bi-plus-circle fs-4 text-primary"></i>
+                </div>
+                <div class="hd-card-body">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <form asp-controller="User" asp-action="Create" method="post">
+                        <div class="mb-3">
+                            <label asp-for="Titre" class="form-label"></label>
+                            <input asp-for="Titre" class="form-control" placeholder="Ex. : Imprimante hors service" />
+                            <span asp-validation-for="Titre" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Type" class="form-label"></label>
+                            <select asp-for="Type" class="form-select">
+                                <option value="">-- Sélectionnez un type --</option>
+                                <option value="Matériel">Matériel</option>
+                                <option value="Logiciel">Logiciel</option>
+                                <option value="Réseau">Réseau</option>
+                                <option value="Accès">Accès</option>
+                                <option value="Autre">Autre</option>
+                            </select>
+                            <span asp-validation-for="Type" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Description" class="form-label"></label>
+                            <textarea asp-for="Description" class="form-control" rows="6"
+                                      placeholder="Décrivez le problème en détail..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-send me-2"></i>Envoyer la réclamation
+                            </button>
+                            <a class="btn btn-outline-secondary" asp-controller="User" asp-action="MyReclamations">
+                                Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </article>
+
+            <div class="alert alert-info mt-4 mb-0">
+                <i class="bi bi-info-circle me-2"></i>
+                Un code de référence unique vous sera attribué automatiquement après l'envoi.
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,107 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model IEnumerable<Reclamation>
+@{
+    ViewData["Title"] = "Mes Réclamations";
+    var statuses = ViewBag.Statuses as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
+}
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+    <div class="page-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+        <div>
+            <span class="eyebrow">Espace technicien</span>
+            <h1 class="page-title">Mes Réclamations</h1>
+            <p class="page-subtitle">Gérez les demandes qui vous ont été assignées.</p>
+        </div>
+        <a class="btn btn-outline-primary" asp-controller="Technician" asp-action="AvailableReclamations">
+            <i class="bi bi-inbox me-2"></i>Réclamations disponibles
+        </a>
+    </div>
+
+    <section class="hd-card">
+        <div class="hd-card-header">
+            <div>
+                <h2>Réclamations assignées</h2>
+                <p>@Model.Count() réclamation(s) affichée(s).</p>
+            </div>
+            <span class="badge-role"><i class="bi bi-list-check me-1"></i>@Model.Count()</span>
+        </div>
+
+        <div class="hd-card-body border-bottom">
+            <form asp-controller="Technician" asp-action="MyReclamations" method="get"
+                  class="row g-2 align-items-end">
+                <div class="col-sm-6 col-lg-4">
+                    <label for="status" class="form-label mb-1">Filtrer par statut</label>
+                    <select id="status" name="status" class="form-select" asp-items="statuses">
+                        <option value="">-- Tous les statuts --</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel me-1"></i>Filtrer
+                    </button>
+                </div>
+                <div class="col-auto">
+                    <a class="btn btn-outline-secondary" asp-controller="Technician" asp-action="MyReclamations">
+                        Réinitialiser
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="hd-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Titre</th>
+                        <th>Utilisateur</th>
+                        <th>Type</th>
+                        <th>Statut</th>
+                        <th>Date</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.Code</td>
+                                <td>@item.Titre</td>
+                                <td>@item.User?.FullName</td>
+                                <td class="text-muted">@item.Type</td>
+                                <td><partial name="_StatusBadge" model="item.Status" /></td>
+                                <td>@item.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <div class="d-flex justify-content-end">
+                                        <a class="btn btn-sm btn-outline-primary"
+                                           asp-controller="Technician" asp-action="Details" asp-route-id="@item.Id">
+                                            <i class="bi bi-gear me-1"></i>Gérer
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <span class="empty-icon"><i class="bi bi-inbox"></i></span>
+                                    <h3 class="h6 mt-3 mb-1">Aucune réclamation</h3>
+                                    <p class="text-muted small mb-0">Aucune demande ne correspond à ce filtre.</p>
+                                    <a class="btn btn-primary btn-sm mt-3"
+                                       asp-controller="Technician" asp-action="AvailableReclamations">
+                                        <i class="bi bi-inbox me-1"></i>Voir les réclamations disponibles
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

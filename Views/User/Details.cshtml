@@ -1,0 +1,291 @@
+@model Reclamation
+@{
+    ViewData["Title"] = "Détails de la Réclamation";
+}
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+    <div class="page-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+        <div>
+            <span class="eyebrow">Espace utilisateur</span>
+            <h1 class="page-title">@Model.Code</h1>
+            <p class="page-subtitle">@Model.Titre</p>
+        </div>
+        <a class="btn btn-outline-secondary" asp-controller="User" asp-action="MyReclamations">
+            <i class="bi bi-arrow-left me-2"></i>Retour à mes réclamations
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <article class="hd-card h-100">
+                <div class="hd-card-header">
+                    <div>
+                        <h2>Informations de la demande</h2>
+                        <p>Détails de votre réclamation.</p>
+                    </div>
+                    <partial name="_StatusBadge" model="Model.Status" />
+                </div>
+                <div class="hd-card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Référence</dt>
+                        <dd class="col-sm-8 fw-semibold">@Model.Code</dd>
+
+                        <dt class="col-sm-4">Titre</dt>
+                        <dd class="col-sm-8">@Model.Titre</dd>
+
+                        <dt class="col-sm-4">Type</dt>
+                        <dd class="col-sm-8">@Model.Type</dd>
+
+                        <dt class="col-sm-4">Description</dt>
+                        <dd class="col-sm-8">@Model.Description</dd>
+
+                        <dt class="col-sm-4">Date de création</dt>
+                        <dd class="col-sm-8">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                        @if (Model.UpdatedAt.HasValue)
+                        {
+                            <dt class="col-sm-4">Dernière mise à jour</dt>
+                            <dd class="col-sm-8">@Model.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm")</dd>
+                        }
+                    </dl>
+                </div>
+            </article>
+        </div>
+
+        <div class="col-lg-5">
+            <article class="hd-card h-100">
+                <div class="hd-card-header">
+                    <div>
+                        <h2>Prise en charge</h2>
+                        <p>Technicien assigné et décision.</p>
+                    </div>
+                    <i class="bi bi-person-gear fs-4 text-primary"></i>
+                </div>
+                <div class="hd-card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">Technicien</dt>
+                        <dd class="col-sm-7">@(Model.Technician?.FullName ?? "Non assigné")</dd>
+
+                        <dt class="col-sm-5">Approbation</dt>
+                        <dd class="col-sm-7">
+                            @if (Model.IsApproved.HasValue)
+                            {
+                                <span class="badge @(Model.IsApproved.Value ? "bg-success" : "bg-warning text-dark")">
+                                    @(Model.IsApproved.Value ? "Approuvée" : "Rejetée")
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">En attente</span>
+                            }
+                        </dd>
+                    </dl>
+
+                    @if (Model.Status == ReclamationStatus.Resolue)
+                    {
+                        <hr />
+                        <p class="small text-muted mb-3">
+                            Une solution a été proposée. Vous pouvez l'approuver ou la rejeter.
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <form asp-controller="User" asp-action="Approve" asp-route-id="@Model.Id" method="post">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-check-lg me-2"></i>Approuver la solution
+                                </button>
+                            </form>
+                            <form asp-controller="User" asp-action="Reject" asp-route-id="@Model.Id" method="post">
+                                <button type="submit" class="btn btn-outline-warning">
+                                    <i class="bi bi-x-lg me-2"></i>Rejeter la solution
+                                </button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </article>
+        </div>
+    </div>
+
+    @if (Model.Status == ReclamationStatus.Cloturee)
+    {
+        <section class="hd-card mt-4 rating-card">
+            <div class="hd-card-header">
+                <div>
+                    <h2>Évaluation de l'intervention</h2>
+                    <p>Votre avis aide l'équipe technique à s'améliorer.</p>
+                </div>
+                <i class="bi bi-star fs-4 text-warning"></i>
+            </div>
+            <div class="hd-card-body">
+                @if (Model.Rating.HasValue)
+                {
+                    <div class="rating-summary">
+                        <div class="rating-display" aria-hidden="true">
+                            @for (var star = 1; star <= 5; star++)
+                            {
+                                <i class="bi @(star <= Model.Rating.Value ? "bi-star-fill rating-star-on" : "bi-star")"></i>
+                            }
+                        </div>
+                        <p class="fw-semibold mb-1">Vous avez attribué @Model.Rating.Value/5 étoiles</p>
+                        @if (!string.IsNullOrWhiteSpace(Model.RatingComment))
+                        {
+                            <blockquote class="rating-comment mb-0">@Model.RatingComment</blockquote>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <form id="ratingForm" asp-controller="User" asp-action="Rate" asp-route-id="@Model.Id" method="post">
+                        <input type="hidden" id="ratingValue" name="rating" value="" />
+
+                        <div class="rating-stars" role="radiogroup" aria-label="Note sur 5 étoiles">
+                            @for (var star = 1; star <= 5; star++)
+                            {
+                                <button type="button"
+                                        class="rating-star"
+                                        data-value="@star"
+                                        role="radio"
+                                        aria-checked="false"
+                                        aria-label="@star @(star == 1 ? "étoile" : "étoiles")">
+                                    <i class="bi bi-star" aria-hidden="true"></i>
+                                </button>
+                            }
+                        </div>
+                        <p id="ratingHint" class="rating-hint">Cliquez sur une étoile pour attribuer votre note.</p>
+
+                        <div class="mb-3">
+                            <label for="ratingComment" class="form-label">Commentaire (facultatif)</label>
+                            <textarea id="ratingComment"
+                                      name="ratingComment"
+                                      class="form-control"
+                                      rows="3"
+                                      maxlength="1000"
+                                      placeholder="Décrivez votre expérience avec le technicien…"></textarea>
+                        </div>
+
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-star me-2"></i>Soumettre l'évaluation
+                            </button>
+                            <span id="ratingValidation" class="text-danger small" role="alert"></span>
+                        </div>
+                    </form>
+                }
+            </div>
+        </section>
+    }
+
+    <section class="hd-card mt-4">
+        <div class="hd-card-header">
+            <div>
+                <h2>Actions correctives</h2>
+                <p>Les interventions réalisées par l'équipe technique.</p>
+            </div>
+            <span class="badge-role"><i class="bi bi-tools me-1"></i>@Model.CorrectiveActions.Count</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="hd-table">
+                <thead>
+                    <tr>
+                        <th>Type d'action</th>
+                        <th>Description</th>
+                        <th>Technicien</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.CorrectiveActions.Any())
+                    {
+                        foreach (var action in Model.CorrectiveActions.OrderByDescending(a => a.CreatedAt))
+                        {
+                            <tr>
+                                <td class="fw-semibold">@action.ActionType</td>
+                                <td>@action.Description</td>
+                                <td>@action.Technician?.FullName</td>
+                                <td>@action.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                Aucune action corrective enregistrée pour le moment.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById('ratingForm');
+            if (!form) return;
+
+            const stars = Array.from(form.querySelectorAll('.rating-star'));
+            const hiddenInput = document.getElementById('ratingValue');
+            const hint = document.getElementById('ratingHint');
+            const validation = document.getElementById('ratingValidation');
+            const labels = {
+                1: 'Très décevant',
+                2: 'Décevant',
+                3: 'Correct',
+                4: 'Très bien',
+                5: 'Excellent'
+            };
+
+            function currentRating() {
+                return Number(hiddenInput.value || 0);
+            }
+
+            function paint(value) {
+                stars.forEach(function (star) {
+                    const isActive = Number(star.dataset.value) <= value;
+                    const icon = star.querySelector('i');
+                    star.classList.toggle('is-active', isActive);
+                    if (icon) {
+                        icon.className = isActive ? 'bi bi-star-fill' : 'bi bi-star';
+                    }
+                });
+            }
+
+            stars.forEach(function (star) {
+                const value = Number(star.dataset.value);
+
+                star.addEventListener('mouseenter', function () { paint(value); });
+                star.addEventListener('focus', function () { paint(value); });
+                star.addEventListener('mouseleave', function () { paint(currentRating()); });
+                star.addEventListener('blur', function () { paint(currentRating()); });
+
+                star.addEventListener('click', function () {
+                    hiddenInput.value = String(value);
+                    paint(value);
+                    stars.forEach(function (item) {
+                        item.setAttribute('aria-checked', String(Number(item.dataset.value) === value));
+                    });
+                    validation.textContent = '';
+                    hint.textContent = value + '/5 — ' + labels[value];
+                });
+
+                star.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        star.click();
+                    }
+                });
+            });
+
+            form.addEventListener('submit', function (event) {
+                if (currentRating() === 0) {
+                    event.preventDefault();
+                    validation.textContent = 'Veuillez sélectionner une note avant de soumettre.';
+                    if (stars.length) stars[0].focus();
+                }
+            });
+        })();
+    </script>
+}

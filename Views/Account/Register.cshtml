@@ -5,61 +5,69 @@
     ViewData["AuthPage"] = true;
 }
 
-<div class="auth-card">
-    <div class="auth-card-header">
-        <span class="auth-icon"><i class="bi bi-person-plus"></i></span>
-        <h1>Créez votre compte</h1>
-        <p>Rejoignez HelpDesk en moins d'une minute.</p>
-    </div>
+<div class="auth-split">
+    <section class="auth-visual">
+        <partial name="_AuthVisual" />
+    </section>
 
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-
-    <form asp-controller="Account" asp-action="Register" method="post">
-        <div class="mb-3">
-            <label asp-for="FullName" class="form-label"></label>
-            <div class="input-group">
-                <span class="input-group-text"><i class="bi bi-person"></i></span>
-                <input asp-for="FullName" class="form-control" autocomplete="name" placeholder="Votre nom complet" />
+    <section class="auth-form-side">
+        <div class="auth-glass">
+            <div class="auth-card-header">
+                <span class="auth-icon"><i class="bi bi-person-plus"></i></span>
+                <h1>Créez votre compte</h1>
+                <p>Rejoignez HelpDesk en moins d'une minute.</p>
             </div>
-            <span asp-validation-for="FullName" class="text-danger"></span>
-        </div>
 
-        <div class="mb-3">
-            <label asp-for="Email" class="form-label"></label>
-            <div class="input-group">
-                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-                <input asp-for="Email" class="form-control" autocomplete="username" placeholder="vous@exemple.com" />
-            </div>
-            <span asp-validation-for="Email" class="text-danger"></span>
-        </div>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
-        <div class="row g-3 mb-4">
-            <div class="col-sm-6">
-                <label asp-for="Password" class="form-label"></label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                    <input asp-for="Password" class="form-control" autocomplete="new-password" placeholder="8 caractères minimum" />
+            <form asp-controller="Account" asp-action="Register" method="post">
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input asp-for="FullName" class="form-control" autocomplete="name" placeholder="Votre nom complet" />
+                    </div>
+                    <span asp-validation-for="FullName" class="text-danger"></span>
                 </div>
-                <span asp-validation-for="Password" class="text-danger"></span>
-            </div>
-            <div class="col-sm-6">
-                <label asp-for="ConfirmPassword" class="form-label"></label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
-                    <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Confirmez le mot de passe" />
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                        <input asp-for="Email" class="form-control" autocomplete="username" placeholder="vous@exemple.com" />
+                    </div>
+                    <span asp-validation-for="Email" class="text-danger"></span>
                 </div>
-                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
-            </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <label asp-for="Password" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input asp-for="Password" class="form-control" autocomplete="new-password" placeholder="8 caractères minimum" />
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="ConfirmPassword" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Confirmez le mot de passe" />
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2">
+                    <i class="bi bi-person-check me-2"></i>Créer le compte
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Déjà inscrit ? <a asp-controller="Account" asp-action="Login">Se connecter</a>
+            </p>
         </div>
-
-        <button type="submit" class="btn btn-primary w-100 py-2">
-            <i class="bi bi-person-check me-2"></i>Créer le compte
-        </button>
-    </form>
-
-    <p class="auth-switch">
-        Déjà inscrit ? <a asp-controller="Account" asp-action="Login">Se connecter</a>
-    </p>
+    </section>
 </div>
 
 @section Scripts {

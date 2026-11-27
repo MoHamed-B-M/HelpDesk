@@ -2,12 +2,22 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @{
     var isSignedIn = SignInManager.IsSignedIn(User);
+    var isAdmin = User.IsInRole("Admin");
     var isTechnician = User.IsInRole("Technicien");
-    var dashboardAction = !isSignedIn ? "Index" : isTechnician ? "TechnicianDashboard" : "UserDashboard";
+    var dashboardController = !isSignedIn ? "Home" : isAdmin ? "Admin" : isTechnician ? "Technician" : "User";
+    var dashboardAction = !isSignedIn ? "Index" : "Dashboard";
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
 
-    var dashboardActive = currentController != "Reclamation" && currentAction == dashboardAction ? "active" : "";
+    var dashboardActive = currentController == dashboardController && currentAction == dashboardAction
+        ? "active"
+        : "";
+    var usersActive = currentController == "Admin" && currentAction == "Users" ? "active" : "";
+    var adminComplaintsActive = currentController == "Admin" && currentAction == "Complaints" ? "active" : "";
+    var userComplaintsActive = currentController == "User" && currentAction == "MyReclamations" ? "active" : "";
+    var userCreateActive = currentController == "User" && currentAction == "Create" ? "active" : "";
+    var techComplaintsActive = currentController == "Technician" && currentAction == "MyReclamations" ? "active" : "";
+    var techAvailableActive = currentController == "Technician" && currentAction == "AvailableReclamations" ? "active" : "";
     var complaintsActive = currentController == "Reclamation" ? "active" : "";
     var profileActive = currentAction == "Profile" ? "active" : "";
 }
@@ -23,27 +33,55 @@
     <nav class="sidebar-nav" aria-label="Navigation principale">
         <p class="sidebar-section">Navigation</p>
 
-        <a class="sidebar-link @dashboardActive" asp-controller="Home" asp-action="@dashboardAction">
-            <i class="bi bi-grid-1x2"></i><span>Tableau de bord</span>
-        </a>
-
-        @if (!isTechnician)
+        @if (isAdmin)
         {
-            <a class="sidebar-link @complaintsActive"
-               asp-controller="@(isSignedIn ? "Reclamation" : "Account")"
-               asp-action="@(isSignedIn ? "Index" : "Login")">
-                <i class="bi bi-chat-square-text"></i><span>Mes réclamations</span>
+            <a class="sidebar-link @dashboardActive" asp-controller="Admin" asp-action="Dashboard">
+                <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
+            </a>
+            <a class="sidebar-link @usersActive" asp-controller="Admin" asp-action="Users">
+                <i class="bi bi-people"></i><span>Manage Users</span>
+            </a>
+            <a class="sidebar-link @adminComplaintsActive" asp-controller="Admin" asp-action="Complaints">
+                <i class="bi bi-clipboard2-check"></i><span>All Complaints</span>
             </a>
         }
-
-        @if (isTechnician || !isSignedIn)
+        else
         {
-            <a class="sidebar-link @complaintsActive"
-               asp-controller="@(isSignedIn ? "Home" : "Account")"
-               asp-action="@(isSignedIn ? "TechnicianDashboard" : "Login")"
-               asp-fragment="@(isSignedIn ? "reclamations" : null)">
-                <i class="bi bi-clipboard2-check"></i><span>Toutes les réclamations</span>
+            <a class="sidebar-link @dashboardActive" asp-controller="@dashboardController" asp-action="@dashboardAction">
+                <i class="bi bi-grid-1x2"></i><span>Tableau de bord</span>
             </a>
+
+            @if (!isTechnician)
+            {
+                <a class="sidebar-link @userComplaintsActive"
+                   asp-controller="@(isSignedIn ? "User" : "Account")"
+                   asp-action="@(isSignedIn ? "MyReclamations" : "Login")">
+                    <i class="bi bi-chat-square-text"></i><span>Mes Réclamations</span>
+                </a>
+            }
+
+            @if (isSignedIn && !isTechnician)
+            {
+                <a class="sidebar-link @userCreateActive" asp-controller="User" asp-action="Create">
+                    <i class="bi bi-plus-square"></i><span>Nouvelle Réclamation</span>
+                </a>
+            }
+
+            @if (isTechnician)
+            {
+                <a class="sidebar-link @techComplaintsActive" asp-controller="Technician" asp-action="MyReclamations">
+                    <i class="bi bi-clipboard2-check"></i><span>Mes Réclamations</span>
+                </a>
+                <a class="sidebar-link @techAvailableActive" asp-controller="Technician" asp-action="AvailableReclamations">
+                    <i class="bi bi-inbox"></i><span>Disponibles</span>
+                </a>
+            }
+            else if (!isSignedIn)
+            {
+                <a class="sidebar-link" asp-controller="Account" asp-action="Login">
+                    <i class="bi bi-clipboard2-check"></i><span>Toutes les réclamations</span>
+                </a>
+            }
         }
 
         <p class="sidebar-section mt-4">Compte</p>

@@ -36,5 +36,11 @@ public class Reclamation
 
     public bool? IsApproved { get; set; }
 
+    [Range(1, 5)]
+    public int? Rating { get; set; }
+
+    [StringLength(1000)]
+    public string? RatingComment { get; set; }
+
     public ICollection<CorrectiveAction> CorrectiveActions { get; set; } = new List<CorrectiveAction>();
 }

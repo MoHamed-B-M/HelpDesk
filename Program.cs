@@ -1,6 +1,9 @@
 using HelpDesk.Data;
+using HelpDesk.Hubs;
 using HelpDesk.Models;
+using HelpDesk.Services;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,6 +35,14 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddControllersWithViews();
 
+builder.Services.AddSignalR();
+
+// Clients.User(userId) must resolve to the ASP.NET Identity user id claim.
+builder.Services.AddSingleton<IUserIdProvider, NameIdentifierUserIdProvider>();
+
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IExportService, ExportService>();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -53,6 +64,11 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapHub<NotificationHub>("/notificationHub");
+
+// No global authorization policy is registered: the public landing page at
+// /Home/Index must remain reachable by anonymous visitors. Protection is applied
+// per controller/action with [Authorize] (Admin, Technician, User).
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

@@ -13,16 +13,23 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<Reclamation> Reclamations => Set<Reclamation>();
     public DbSet<CorrectiveAction> CorrectiveActions => Set<CorrectiveAction>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<ApplicationUser>(entity =>
+        {
+            entity.Property(u => u.AverageRating).HasDefaultValue(0d);
+        });
 
         modelBuilder.Entity<Reclamation>(entity =>
         {
             entity.HasKey(r => r.Id);
             entity.HasIndex(r => r.Code).IsUnique();
             entity.Property(r => r.Code).IsRequired().HasMaxLength(50);
+            entity.Property(r => r.RatingComment).HasMaxLength(1000);
 
             entity.HasOne(r => r.User)
                   .WithMany(u => u.CreatedReclamations)
@@ -48,6 +55,15 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
                   .WithMany()
                   .HasForeignKey(c => c.TechnicianId)
                   .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Notification>(entity =>
+        {
+            entity.HasKey(n => n.Id);
+            entity.Property(n => n.UserId).IsRequired().HasMaxLength(450);
+            entity.Property(n => n.Message).IsRequired().HasMaxLength(1000);
+            entity.Property(n => n.Link).HasMaxLength(500);
+            entity.HasIndex(n => new { n.UserId, n.CreatedAt });
         });
     }
 }
