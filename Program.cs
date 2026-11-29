@@ -44,6 +44,7 @@ builder.Services.AddSingleton<IUserIdProvider, NameIdentifierUserIdProvider>();
 
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IExportService, ExportService>();
+builder.Services.AddScoped<IRequestAttachmentService, RequestAttachmentService>();
 
 var app = builder.Build();
 

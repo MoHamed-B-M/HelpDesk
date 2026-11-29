@@ -166,7 +166,7 @@
 
         var label = badge.querySelector(".hd-status-label");
         if (label) {
-            label.textContent = tr(meta.label);
+            swapText(label, tr(meta.label));
         }
 
         if (changed && window.HDMotion && window.HDMotion.pop) {
@@ -372,6 +372,7 @@
 
             summary.setAttribute("tabindex", "-1");
             summary.focus({ preventScroll: true });
+            settleText([summary]);
         });
 
         document.querySelectorAll("form").forEach(function (form) {
@@ -380,23 +381,32 @@
                     return;
                 }
 
+                function message() {
+                    return form.querySelector('[data-valmsg-for="' + control.name + '"]')
+                        || document.getElementById(control.id + "-error");
+                }
+
                 if (control.classList.contains("input-validation-error")) {
                     control.setAttribute("aria-invalid", "true");
+                    settleText([message()]);
                 }
 
                 control.addEventListener("invalid", function () {
                     control.setAttribute("aria-invalid", "true");
+                    settleText([message()]);
                 });
 
                 control.addEventListener("input", function () {
                     if (!control.classList.contains("input-validation-error") && control.checkValidity()) {
                         control.removeAttribute("aria-invalid");
+                        settleText([message()]);
                     }
                 });
 
                 control.addEventListener("blur", function () {
                     if (control.value && !control.classList.contains("input-validation-error") && control.checkValidity()) {
                         control.removeAttribute("aria-invalid");
+                        settleText([message()]);
                     }
                 });
             });
@@ -482,6 +492,164 @@
                 timerProgressBar: true,
                 customClass: swalCustomClass()
             });
+        });
+    }
+
+    // Request-created confirmation. A rare, first-time feedback moment: the
+    // whole card, check badge and copy settle on HDMotion springs. HDMotion
+    // refuses reduced motion, so those users get the final state immediately.
+    function initSuccessCard() {
+        var card = document.querySelector("[data-hd-success]");
+        if (!card) {
+            return;
+        }
+
+        var message = card.querySelector("[data-hd-success-message]");
+        var french = message ? (message.getAttribute("data-fr") || message.textContent) : "";
+        var english = message ? (message.getAttribute("data-en") || french) : "";
+
+        function localize() {
+            if (!message) { return; }
+            var useEnglish = window.HDI18n && typeof window.HDI18n.lang === "function"
+                && window.HDI18n.lang() === "en";
+            var value = useEnglish ? english : french;
+            if (message.textContent !== value) {
+                message.textContent = value;
+            }
+        }
+
+        localize();
+        document.addEventListener("hd:languagechange", localize);
+
+        var icon = card.querySelector("[data-hd-success-icon]");
+        var body = card.querySelector(".hd-success-card__body");
+        var dismiss = card.querySelector("[data-hd-success-dismiss]");
+        var motion = window.HDMotion;
+
+        function clearPose(element) {
+            if (!element) { return; }
+            element.style.removeProperty("opacity");
+            element.style.removeProperty("transform");
+        }
+
+        function setPose(element, progress, fromY, fromScale) {
+            var value = Math.min(1, Math.max(0, progress));
+            element.style.opacity = value.toFixed(3);
+            element.style.transform = "translate3d(0, "
+                + (fromY * (1 - value)).toFixed(2) + "px, 0) scale("
+                + (fromScale + (1 - fromScale) * value).toFixed(4) + ")";
+        }
+
+        function instant() {
+            [card, icon, body].forEach(clearPose);
+            card.setAttribute("data-hd-success-ready", "");
+            if (dismiss) {
+                dismiss.addEventListener("click", function () { card.hidden = true; });
+            }
+        }
+
+        if (!motion || typeof motion.spring !== "function" || !motion.canAnimate(card)) {
+            instant();
+            return;
+        }
+
+        var springs = [];
+
+        function part(element, fromY, fromScale, response, delay) {
+            if (!element) { return null; }
+            setPose(element, 0, fromY, fromScale);
+            var state = motion.spring({
+                value: 0,
+                response: response,
+                damping: 1,
+                delay: delay,
+                onUpdate: function (value) { setPose(element, value, fromY, fromScale); },
+                onRest: function () { clearPose(element); }
+            });
+            springs.push(state);
+            return state;
+        }
+
+        var cardSpring = part(card, 12, 0.97, 0.34, 0);
+        var iconSpring = part(icon, 0, 0.72, 0.26, 0.05);
+        var bodySpring = part(body, 8, 0.985, 0.32, 0.08);
+        card.setAttribute("data-hd-success-ready", "");
+
+        if (cardSpring) { cardSpring.to(1); }
+        if (iconSpring) { iconSpring.to(1); }
+        if (bodySpring) { bodySpring.to(1); }
+
+        if (dismiss && cardSpring) {
+            dismiss.addEventListener("click", function () {
+                if (card.hidden) { return; }
+                cardSpring.onRest = function () {
+                    card.hidden = true;
+                    springs.forEach(function (state) { state.stop(); });
+                    [card, icon, body].forEach(clearPose);
+                };
+                cardSpring.to(0);
+                if (iconSpring) { iconSpring.to(0); }
+                if (bodySpring) { bodySpring.to(0); }
+            });
+        }
+    }
+
+    // Optional screenshot: keep a local thumbnail and filename in sync with
+    // the native file input. No layout is animated and object URLs are freed.
+    function initFilePreviews() {
+        Array.prototype.forEach.call(document.querySelectorAll("[data-hd-file-preview]"), function (preview) {
+            var wrapper = preview.parentElement;
+            var input = wrapper ? wrapper.querySelector('input[type="file"]') : null;
+            var image = preview.querySelector("img");
+            var name = preview.querySelector("[data-hd-file-preview-name]");
+            var clear = preview.querySelector("[data-hd-file-clear]");
+            if (!input || !image || !name || !window.URL || !window.URL.createObjectURL) {
+                return;
+            }
+
+            var objectUrl = null;
+
+            function release() {
+                if (objectUrl) {
+                    window.URL.revokeObjectURL(objectUrl);
+                    objectUrl = null;
+                }
+            }
+
+            function render() {
+                release();
+                var file = input.files && input.files[0];
+                if (!file) {
+                    preview.hidden = true;
+                    image.removeAttribute("src");
+                    name.textContent = "";
+                    return;
+                }
+
+                name.textContent = file.name;
+                if (file.type.indexOf("image/") === 0) {
+                    objectUrl = window.URL.createObjectURL(file);
+                    image.src = objectUrl;
+                    image.hidden = false;
+                } else {
+                    image.hidden = true;
+                    image.removeAttribute("src");
+                }
+                preview.hidden = false;
+            }
+
+            input.addEventListener("change", render);
+            if (clear) {
+                clear.addEventListener("click", function () {
+                    input.value = "";
+                    release();
+                    image.removeAttribute("src");
+                    name.textContent = "";
+                    preview.hidden = true;
+                    input.focus();
+                });
+            }
+            window.addEventListener("pagehide", release);
         });
     }
 
@@ -595,7 +763,32 @@
     // ---------- Password reveal toggle ----------
 
     function initPasswordToggles() {
+        var motion = window.HDMotion;
+
         document.querySelectorAll("[data-password-toggle]").forEach(function (button) {
+            var icon = button.querySelector("i");
+            var lid = null;
+            var swapTimer = 0;
+
+            if (icon && motion && typeof motion.spring === "function") {
+                lid = motion.spring({
+                    value: 1,
+                    response: 0.16,
+                    damping: 1,
+                    onUpdate: function (value) {
+                        var t = Math.min(1, Math.max(0, value));
+                        icon.style.transform = "scaleY(" + (0.14 + 0.86 * t).toFixed(3) + ")";
+                        icon.style.opacity = (0.45 + 0.55 * t).toFixed(3);
+                    },
+                    onRest: function () {
+                        if (lid.value > 0.98) {
+                            icon.style.removeProperty("transform");
+                            icon.style.removeProperty("opacity");
+                        }
+                    }
+                });
+            }
+
             button.addEventListener("click", function () {
                 var input = document.getElementById(button.getAttribute("data-password-toggle"));
                 if (!input) {
@@ -610,10 +803,22 @@
                 button.setAttribute("aria-label", label);
                 button.setAttribute("title", label);
 
-                var icon = button.querySelector("i");
-                if (icon) {
+                function paintIcon() {
+                    if (!icon) { return; }
                     icon.className = shouldShow ? "ti-icon ti-eye-closed" : "ti-icon ti-eye";
                 }
+
+                if (!lid || motion.reduced()) {
+                    paintIcon();
+                    return;
+                }
+
+                window.clearTimeout(swapTimer);
+                lid.to(0);
+                swapTimer = window.setTimeout(function () {
+                    paintIcon();
+                    lid.to(1);
+                }, 130);
             });
         });
     }
@@ -1016,6 +1221,271 @@
         }
     }
 
+    // Text changes settle instead of snapping. The new copy is written first,
+    // then only opacity and translateY move; character data is never retyped.
+    var textSprings = typeof window.WeakMap === "function" ? new window.WeakMap() : null;
+
+    function settleText(elements) {
+        var motion = window.HDMotion;
+        if (!motion || typeof motion.spring !== "function" || motion.reduced()) { return; }
+
+        Array.prototype.forEach.call(elements, function (element) {
+            if (!element || !motion.canAnimate(element)) { return; }
+
+            var spring = textSprings ? textSprings.get(element) : null;
+            if (!spring) {
+                spring = motion.spring({
+                    value: 1,
+                    response: 0.32,
+                    damping: 1,
+                    onUpdate: function (value) {
+                        var t = Math.min(1, Math.max(0, value));
+                        element.style.opacity = (0.52 + 0.48 * t).toFixed(3);
+                        element.style.transform = "translateY(" + ((1 - t) * 3).toFixed(2) + "px)";
+                    },
+                    onRest: function () {
+                        element.style.removeProperty("opacity");
+                        element.style.removeProperty("transform");
+                    }
+                });
+                if (textSprings) { textSprings.set(element, spring); }
+            }
+
+            spring.set(0, 0);
+            spring.to(1);
+        });
+    }
+
+    function swapText(element, value) {
+        if (!element || element.textContent === value) { return; }
+        element.textContent = value;
+        settleText([element]);
+    }
+
+    // Focus and typing feedback for every editable field. Two springs drive
+    // opacity/transform only: focus opens a soft ring, each keystroke taps a
+    // short underline. The input's text, caret and layout are never animated.
+    function initFieldMotion() {
+        var motion = window.HDMotion;
+        if (!motion || typeof motion.spring !== "function"
+            || typeof window.Map !== "function" || typeof window.WeakSet !== "function") {
+            return;
+        }
+
+        var reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+        var selector = [
+            'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([disabled]):not([readonly])',
+            "textarea:not([disabled]):not([readonly])",
+            "select:not([disabled])"
+        ].join(",");
+        var shells = new window.Map();
+        var bound = new window.WeakSet();
+        var fields = [];
+
+        function clamp01(value) {
+            return Math.min(1, Math.max(0, value));
+        }
+
+        function isReduced() {
+            return !!(reduceQuery && reduceQuery.matches) || !!motion.reduced();
+        }
+
+        function shellFor(control) {
+            var shell = typeof control.closest === "function"
+                ? control.closest(".input-group, .auth-field, .mb-3, .mb-4, .form-field")
+                : null;
+
+            if (!shell || shell === document.body || shell.tagName === "FORM") {
+                shell = control.parentElement;
+            }
+            if (!shell || shell === document.body || shell.tagName === "FORM") {
+                return null;
+            }
+            return shell;
+        }
+
+        function stopAll() {
+            fields.forEach(function (state) {
+                state.focus.stop();
+                state.type.stop();
+                state.shell.style.removeProperty("--hd-field-focus");
+                state.shell.style.removeProperty("--hd-field-type");
+                if (state.block) {
+                    state.block.style.removeProperty("--hd-field-focus");
+                    state.block.style.removeProperty("--hd-field-type");
+                }
+            });
+        }
+
+        function bindShell(shell, controls) {
+            if (bound.has(shell)) { return; }
+            bound.add(shell);
+
+            var block = typeof shell.closest === "function"
+                ? shell.closest(".auth-field, .mb-3, .mb-4, .form-field")
+                : null;
+            if (!block || !block.querySelector(".form-label")) {
+                block = null;
+            }
+
+            shell.setAttribute("data-hd-field", "");
+            if (block) {
+                block.setAttribute("data-hd-field-block", "");
+            }
+
+            var state = { shell: shell, block: block, focus: null, type: null };
+
+            function paint() {
+                var focus = Math.round(clamp01(state.focus.value) * 1000) / 1000;
+                var type = Math.round(clamp01(state.type.value) * 1000) / 1000;
+                shell.style.setProperty("--hd-field-focus", String(focus));
+                shell.style.setProperty("--hd-field-type", String(type));
+                if (block) {
+                    block.style.setProperty("--hd-field-focus", String(focus));
+                    block.style.setProperty("--hd-field-type", String(type));
+                }
+            }
+
+            state.focus = motion.spring({
+                value: 0,
+                response: 0.34,
+                damping: 1,
+                onUpdate: paint
+            });
+            state.type = motion.spring({
+                value: 0,
+                response: 0.22,
+                damping: 0.9,
+                onUpdate: paint
+            });
+            fields.push(state);
+
+            function hasFocus() {
+                var active = document.activeElement;
+                return !!active && (active === controls[0] || shell.contains(active));
+            }
+
+            function sync() {
+                var target = hasFocus() ? 1 : 0;
+                if (isReduced() || target === 0) {
+                    state.focus.set(target);
+                } else {
+                    // Smooth focus-in, immediate focus-out, no caret movement.
+                    state.focus.to(target);
+                }
+            }
+
+            function pulse() {
+                if (isReduced()) { return; }
+                state.type.set(Math.max(state.type.value, 0.34), Math.max(state.type.velocity, 0));
+                // HDMotion snaps .to() in reduced mode. Reduced users get no pulse,
+                // regular users get a short eased tap back to rest.
+                state.type.to(0);
+            }
+
+            controls.forEach(function (control) {
+                control.addEventListener("focus", sync);
+                control.addEventListener("blur", function () {
+                    window.requestAnimationFrame(sync);
+                });
+                control.addEventListener("pointerdown", pulse, { passive: true });
+                control.addEventListener("input", pulse);
+                control.addEventListener("change", pulse);
+            });
+
+            shell.addEventListener("focusin", sync);
+            shell.addEventListener("focusout", function () {
+                window.requestAnimationFrame(sync);
+            });
+        }
+
+        Array.prototype.forEach.call(document.querySelectorAll(selector), function (control) {
+            if (control.classList.contains("hd-field-static") || control.hasAttribute("data-field-static")) {
+                return;
+            }
+
+            var shell = shellFor(control);
+            if (!shell) { return; }
+
+            var controls = shells.get(shell);
+            if (!controls) {
+                controls = [];
+                shells.set(shell, controls);
+            }
+            controls.push(control);
+        });
+
+        shells.forEach(function (controls, shell) {
+            bindShell(shell, controls);
+        });
+
+        if (reduceQuery && typeof reduceQuery.addEventListener === "function") {
+            reduceQuery.addEventListener("change", function () {
+                if (reduceQuery.matches) { stopAll(); }
+            });
+        }
+    }
+
+    // Checkboxes use one fill spring and one press spring. The native input
+    // stays semantic; only appearance, opacity and compositor transforms move.
+    function initCheckboxMotion() {
+        var motion = window.HDMotion;
+        if (!motion || typeof motion.spring !== "function") { return; }
+
+        Array.prototype.forEach.call(
+            document.querySelectorAll('input[type="checkbox"]:not(:disabled)'),
+            function (input) {
+                var wrapper = typeof input.closest === "function" ? input.closest(".form-check") : null;
+                var label = wrapper ? wrapper.querySelector(".form-check-label") : null;
+                var state = {
+                    check: null,
+                    press: null
+                };
+
+                function paint() {
+                    var checked = state.check ? Math.min(1, Math.max(0, state.check.value)) : (input.checked ? 1 : 0);
+                    var press = state.press ? Math.min(1, Math.max(0.85, state.press.value)) : 1;
+                    input.style.setProperty("--hd-check", checked.toFixed(3));
+                    input.style.setProperty("--hd-check-press", press.toFixed(3));
+                    if (label) { label.style.setProperty("--hd-check", checked.toFixed(3)); }
+                }
+
+                state.check = motion.spring({
+                    value: input.checked ? 1 : 0,
+                    response: 0.34,
+                    damping: 0.78,
+                    onUpdate: paint
+                });
+                state.press = motion.spring({
+                    value: 1,
+                    response: 0.22,
+                    damping: 1,
+                    onUpdate: paint
+                });
+
+                input.setAttribute("data-hd-check", "ready");
+                if (label) { label.setAttribute("data-hd-check-label", ""); }
+                state.check.set(input.checked ? 1 : 0, 0);
+                state.press.set(1, 0);
+                paint();
+
+                input.addEventListener("change", function () {
+                    state.check.to(input.checked ? 1 : 0);
+                    if (motion.reduced()) { return; }
+                    state.press.set(0.9, 0);
+                    state.press.to(1);
+                });
+
+                input.addEventListener("pointerdown", function () {
+                    if (!motion.reduced()) { state.press.to(0.9); }
+                });
+                input.addEventListener("pointerup", function () { state.press.to(1); });
+                input.addEventListener("pointercancel", function () { state.press.to(1); });
+                input.addEventListener("blur", function () { state.press.to(1); });
+            }
+        );
+    }
+
     function initMotion() {
         var motion = window.HDMotion;
         if (!motion) {
@@ -1028,6 +1498,8 @@
         motion.bindPress(document.querySelectorAll(
             ".btn:not(:disabled), .app-icon-btn, .hd-pref-btn, .sidebar-link, .user-menu"
         ));
+        initFieldMotion();
+        initCheckboxMotion();
 
         // Dashboard banner and KPI tiles use Anime.js for a transform/opacity-only
         // entrance. The canvas, table and rail surfaces stay out of that pass.
@@ -1073,6 +1545,14 @@
     // ---------- Bootstrap ----------
 
     function init() {
+        document.addEventListener("hd:languagechange", function () {
+            settleText(document.querySelectorAll(
+                ".auth-card-header h1, .auth-card-header p, .auth-card-eyebrow, " +
+                ".form-label, .form-check-label, .auth-switch, .auth-trust span, " +
+                ".btn, .page-heading h1, .page-heading p"
+            ));
+        });
+
         normalizeStatusBadges();
         initTables();
         initIconLabels();
@@ -1080,6 +1560,8 @@
         initSidebar();
         initMotion();
         initFlashMessages();
+        initSuccessCard();
+        initFilePreviews();
         initConfirmations();
         initSubmitFeedback();
         initPasswordToggles();

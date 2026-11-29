@@ -80,9 +80,6 @@
     "Mes réclamations": "My requests",
     "Liste des réclamations": "Request list",
     "Notifications": "Notifications",
-    "Thème clair": "Light theme",
-    "Thème sombre": "Dark theme",
-    "Thème du système": "System theme",
     "Français": "French",
     "Tableau de bord": "Dashboard",
     "Réclamations disponibles": "Available requests",
@@ -196,6 +193,21 @@
     "Intervenir au bon moment": "Step in at the right time",
     "Les techniciens voient les demandes qui leur sont confiées et les actions restant à mener.": "Technicians see the requests assigned to them and the actions still to take.",
     "Une seule place pour déclarer, suivre et résoudre chaque demande. Chaque étape reste visible, du premier signalement à la clôture.": "One place to report, track and resolve every request. Every step stays visible, from first report to closure.",
+    "Espace de travail": "Workspace",
+    "Rechercher une réclamation…": "Search a request…",
+    "Déclarer": "Report",
+    "Suivre": "Track",
+    "Clôturer": "Close",
+    "Rôles": "Roles",
+    "Installation": "Installation",
+    "Utilisateur, technicien, administrateur": "User, technician, administrator",
+    "HelpDesk s'utilise dans le navigateur": "HelpDesk runs in the browser",
+    "Dernières demandes": "Recent requests",
+    "Flux de travail connecté": "Connected workflow",
+    "Statut partagé": "Shared status",
+    "Approbation requise": "Approval required",
+    "// Capacités": "// Capabilities",
+    "Visibilité complète": "Full visibility",
     "Trois étapes, zéro complication": "Three steps, no complications",
     "Créez": "Create",
     "Décrivez le problème depuis votre espace utilisateur.": "Describe the problem from your user workspace.",
@@ -211,6 +223,13 @@
     "Le technicien traite la demande et enregistre l'": "The technician handles the request and records the",
     "action corrective.": "corrective action.",
     "Une demande n'est jamais laissée sans suite": "No request is ever left unanswered",
+    "Notification envoyée": "Notification sent",
+    "Statut mis à jour": "Status updated",
+    "Historique de la demande": "Request history",
+    "4 étapes conservées": "4 steps kept",
+    "Vues par rôle": "Views by role",
+    "Administrateur": "Administrator",
+    "Accès adapté": "Tailored access",
     "Une notification à chaque changement": "A notification for every change",
     "Les personnes concernées sont averties dès qu'une réclamation change de statut.": "Stakeholders are notified as soon as a request changes status.",
     "Un historique conservé": "A preserved history",
@@ -295,11 +314,6 @@
     "Ouvrir le menu": "Open menu",
     "Réduire ou afficher le menu": "Collapse or show menu",
     "Réduire / afficher le menu": "Collapse / show menu",
-    "Clair": "Light",
-    "Sombre": "Dark",
-    "Système": "System",
-    "Apparence et langue": "Appearance and language",
-    "Thème": "Theme",
     "Langue": "Language",
     "Centre de support": "Support center",
     "Profil": "Profile",
@@ -496,6 +510,10 @@
     "Administration": "Administration",
     "Compte utilisateur": "User account",
     "Connexion": "Sign in",
+    "Connexion en cours…": "Signing in…",
+    "Connexion terminée": "Signed in",
+    "Voir HelpDesk sur GitHub": "View HelpDesk on GitHub",
+    "Voir le projet sur GitHub": "View the project on GitHub",
     "Inscription": "Registration",
     "Navigation": "Navigation",
     "Compte": "Account",
@@ -516,7 +534,32 @@
     "La clôture attend l'accord du demandeur.": "Closure waits for the requester's approval.",
     "Action corrective": "Corrective action",
     "À approuver": "Awaiting approval",
-    "Rejouer la démonstration": "Replay the demo"
+    "Rejouer la démonstration": "Replay the demo",
+    "Politique de confidentialité": "Privacy policy",
+    "Comment HelpDesk traite et protège vos données.": "How HelpDesk handles and protects your data.",
+    "Cette page doit détailler la politique de confidentialité du site : données collectées, finalités, durée de conservation et droits des utilisateurs.": "This page should detail the site's privacy policy: data collected, purposes, retention periods and user rights.",
+    "Pour toute question, contactez l'administrateur de votre organisation.": "For any questions, contact your organization's administrator.",
+    "Votre compte n'a pas accès à cette ressource.": "Your account does not have access to this resource.",
+    "Espace restreint": "Restricted area",
+    "Les champs principaux sont obligatoires ; les pièces jointes sont facultatives.": "Main fields are required; attachments are optional.",
+    "Captures d'écran et journaux": "Screenshots and logs",
+    "Ajoutez une image ou collez des journaux pour aider le technicien.": "Add an image or paste logs to help the technician.",
+    "Facultatif": "Optional",
+    "Capture d'écran (facultative)": "Screenshot (optional)",
+    "Capture d'écran": "Screenshot",
+    "Capture d'écran jointe à la demande": "Screenshot attached to the request",
+    "Journaux (facultatif)": "Logs (optional)",
+    "Journaux": "Logs",
+    "Collez ici les messages d'erreur ou les journaux…": "Paste error messages or logs here…",
+    "PNG, JPG, WEBP ou GIF · 5 Mo maximum": "PNG, JPG, WEBP or GIF · 5 MB max",
+    "Retirer la capture": "Remove screenshot",
+    "Ouvrir l'image": "Open image",
+    "Pièces jointes et journaux": "Attachments and logs",
+    "Éléments fournis lors du dépôt.": "Items provided when the request was submitted.",
+    "Demande envoyée": "Request submitted",
+    "Les journaux ne peuvent pas dépasser 8000 caractères.": "Logs cannot exceed 8000 characters.",
+    "La capture d'écran ne doit pas dépasser 5 Mo.": "The screenshot must not exceed 5 MB.",
+    "La capture d'écran doit être une image PNG, JPG, WEBP ou GIF.": "The screenshot must be a PNG, JPG, WEBP or GIF image."
 };
 
     // Dashboard counters and chart tooltips interpolate values into French
@@ -541,8 +584,7 @@
     var suppressed = new WeakSet();
     var applying = false;
     var lang = "fr";
-    var theme = "system";
-    var motionQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    var theme = "dark";
 
     function readStored(key, fallback) {
         try {
@@ -758,29 +800,26 @@
         });
     }
 
-    function resolvedDark() {
-        return theme === "dark" || (theme === "system" && motionQuery && motionQuery.matches);
-    }
-
     function updateThemeColor() {
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) {
-            setAttribute(meta, "content", resolvedDark() ? "#0f1115" : "#f5f5f7");
+            setAttribute(meta, "content", "#0f1115");
         }
     }
 
-    function setTheme(value, persist) {
-        theme = ["light", "dark", "system"].indexOf(value) === -1 ? "system" : value;
+    function setTheme() {
+        theme = "dark";
         document.documentElement.setAttribute("data-theme", theme);
-        document.documentElement.setAttribute("data-bs-theme", theme === "system" ? "auto" : theme);
-        document.documentElement.style.colorScheme = theme === "dark" ? "dark" : theme === "system" ? "light dark" : "light";
-        updatePressed("[data-theme-value]", "data-theme-value", theme);
+        document.documentElement.setAttribute("data-bs-theme", theme);
+        document.documentElement.style.colorScheme = "dark";
         updateThemeColor();
-        if (persist) {
-            store("hdTheme", theme);
+        try {
+            window.localStorage.removeItem("hdTheme");
+        } catch (error) {
+            // Storage can be disabled; dark remains the only appearance.
         }
-        // Auth surfaces settle together after the tokens change; listeners can
-        // read the new palette synchronously, before the next paint.
+        // Auth surfaces settle together after the tokens settle; listeners can
+        // read the fixed palette synchronously, before the next paint.
         document.dispatchEvent(new CustomEvent("hd:themechange", { detail: { theme: theme } }));
     }
 
@@ -797,12 +836,6 @@
     }
 
     function bindControls() {
-        Array.prototype.forEach.call(document.querySelectorAll("[data-theme-value]"), function (button) {
-            button.addEventListener("click", function () {
-                setTheme(button.getAttribute("data-theme-value"), true);
-            });
-        });
-
         Array.prototype.forEach.call(document.querySelectorAll("[data-lang-value]"), function (button) {
             button.addEventListener("click", function () {
                 setLang(button.getAttribute("data-lang-value"), true);
@@ -811,11 +844,10 @@
     }
 
     function init() {
-        theme = readStored("hdTheme", document.documentElement.getAttribute("data-theme") || "system");
         lang = readStored("hdLang", document.documentElement.getAttribute("lang") || "fr");
         lang = lang === "en" ? "en" : "fr";
 
-        setTheme(theme, false);
+        setTheme();
         setLang(lang, false);
         bindControls();
 
@@ -826,17 +858,6 @@
             attributes: true,
             attributeFilter: ATTRS
         });
-
-        function onSchemeChange() {
-            updateThemeColor();
-            if (theme === "system") {
-                document.dispatchEvent(new CustomEvent("hd:themechange", { detail: { theme: theme } }));
-            }
-        }
-
-        if (motionQuery && typeof motionQuery.addEventListener === "function") {
-            motionQuery.addEventListener("change", onSchemeChange);
-        }
     }
 
     window.HDI18n = {
@@ -846,8 +867,8 @@
         setLang: function (value) {
             setLang(value, true);
         },
-        setTheme: function (value) {
-            setTheme(value, true);
+        setTheme: function () {
+            setTheme();
         },
         lang: function () {
             return lang;

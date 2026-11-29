@@ -123,6 +123,62 @@
         });
     });
 
+    // Free MotionSites card entrances. Only opacity and transform are touched;
+    // the global motion kill switch stays authoritative, so no CSS keyframes.
+    function initLandingEntrance() {
+        var anime = window.anime;
+        var cards = Array.prototype.slice.call(document.querySelectorAll("[data-lp-enter]"));
+        if (!cards.length) { return; }
+
+        function clear(card) {
+            card.style.removeProperty("opacity");
+            card.style.removeProperty("transform");
+        }
+
+        if (!anime || typeof anime.set !== "function" || !motion || motion.reduced() || !window.IntersectionObserver) {
+            cards.forEach(clear);
+            return;
+        }
+
+        var eligible = cards.filter(function (card) { return motion.canAnimate(card); });
+        if (!eligible.length) { return; }
+
+        anime.set(eligible, { opacity: 0, translateY: 14 });
+
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) { return; }
+                observer.unobserve(entry.target);
+                var card = entry.target;
+                var index = eligible.indexOf(card);
+                anime({
+                    targets: card,
+                    opacity: [0, 1],
+                    translateY: [14, 0],
+                    duration: 560,
+                    delay: 40 * (index % 4),
+                    easing: "easeOutCubic",
+                    complete: function () { clear(card); }
+                });
+            });
+        }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+
+        eligible.forEach(function (card) { observer.observe(card); });
+
+        function stop() {
+            if (typeof anime.remove === "function") { anime.remove(eligible); }
+            eligible.forEach(clear);
+        }
+
+        if (reduceQuery && reduceQuery.addEventListener) {
+            reduceQuery.addEventListener("change", function () {
+                if (reduceQuery.matches) { stop(); }
+            });
+        }
+    }
+
+    initLandingEntrance();
+
     // Workflow board: one authored entrance for the public surface, replayable
     // on demand, with bounded fine-pointer drift and a clean reduced-motion path.
     var board = document.querySelector("[data-spring-scene]");

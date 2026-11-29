@@ -19,6 +19,7 @@
     <meta property="og:title" content="HelpDesk — Gestion des réclamations et support technique" />
     <meta property="og:description" content="Centralisez les demandes de vos utilisateurs, suivez leur avancement et donnez aux techniciens une vue claire des actions à mener." />
     <meta property="og:image" content="/img/og-helpdesk.png" />
+    <link rel="stylesheet" href="~/css/github-cube-button.css" asp-append-version="true" />
 }
 
 <div class="public-landing">
@@ -80,49 +81,103 @@
                 </div>
                 <p class="lp-trust">Sans installation, depuis votre navigateur.</p>
                 <p class="lp-proof"><span class="lp-proof-mark" aria-hidden="true"></span> Un seul outil pour déclarer, suivre et clôturer</p>
+                <!--
+                From Uiverse.io by aguerquin - https://uiverse.io/aguerquin/pretty-bat-39
+                MIT License, Copyright (c) aguerquin (Alexis Guerquin)
+                -->
+                <a class="hd-gh-button" href="https://github.com/MoHamed-B-M/HelpDesk"
+                   target="_blank" rel="noopener noreferrer"
+                   aria-label="Voir HelpDesk sur GitHub" title="Voir le projet sur GitHub"
+                   data-hd-gh-button>
+                    <span class="hd-gh-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="M12 0.296997C5.37 0.296997 0 5.67 0 12.297C0 17.6 3.438 22.097 8.205 23.682C8.805 23.795 9.025 23.424 9.025 23.105C9.025 22.82 9.015 22.065 9.01 21.065C5.672 21.789 4.968 19.455 4.968 19.455C4.422 18.07 3.633 17.7 3.633 17.7C2.546 16.956 3.717 16.971 3.717 16.971C4.922 17.055 5.555 18.207 5.555 18.207C6.625 20.042 8.364 19.512 9.05 19.205C9.158 18.429 9.467 17.9 9.81 17.6C7.145 17.3 4.344 16.268 4.344 11.67C4.344 10.36 4.809 9.29 5.579 8.45C5.444 8.147 5.039 6.927 5.684 5.274C5.684 5.274 6.689 4.952 8.984 6.504C9.944 6.237 10.964 6.105 11.984 6.099C13.004 6.105 14.024 6.237 14.984 6.504C17.264 4.952 18.269 5.274 18.269 5.274C18.914 6.927 18.509 8.147 18.389 8.45C19.154 9.29 19.619 10.36 19.619 11.67C19.619 16.28 16.814 17.295 14.144 17.59C14.564 17.95 14.954 18.686 14.954 19.81C14.954 21.416 14.939 22.706 14.939 23.096C14.939 23.411 15.149 23.786 15.764 23.666C20.565 22.092 24 17.592 24 12.297C24 5.67 18.627 0.296997 12 0.296997Z"
+                                      fill="#222229"></path>
+                        </svg>
+                    </span>
+                    <span class="hd-gh-cube" data-hd-gh-cube aria-hidden="true">
+                        <span class="hd-gh-side hd-gh-front">hover me</span>
+                        <span class="hd-gh-side hd-gh-top">check it on github</span>
+                    </span>
+                </a>
             </div>
 
-            <div class="lp-ledger-shell">
-                <svg class="lp-doodle lp-doodle-mascot" viewBox="0 0 120 120" fill="none" stroke="#f3efe6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                    <path d="M35 84c-8-9-13-20-13-32 0-19 15-34 38-34s38 15 38 34c0 12-5 23-13 32" />
-                    <path d="M45 84v14M75 84v14M39 98h42" />
-                    <path d="M22 64c-8 0-13 6-13 13s5 12 12 12h6" />
-                    <path d="M98 64c8 0 13 6 13 13s-5 12-12 12h-6" />
-                    <path d="M98 89c-1 8-8 13-16 13h-4" />
-                    <circle cx="49" cy="51" r="2.6" fill="#f3efe6" stroke="none" />
-                    <circle cx="71" cy="51" r="2.6" fill="#f3efe6" stroke="none" />
-                    <path d="M51 65c5 5 13 5 18 0" />
-                    <path d="M14 24c5-5 10-6 16-3M106 22c-5-5-10-6-16-3" />
-                </svg>
-                <aside class="lp-ledger" aria-labelledby="ledgerTitle">
-                    <div class="lp-ledger-head">
-                        <h2 id="ledgerTitle" class="lp-ledger-caption">Exemple de suivi</h2>
-                        <span class="lp-ledger-note">1 à approuver</span>
+            <div class="lp-te-shell">
+                <div class="lp-te-grid" role="group" aria-label="Aperçu du suivi des réclamations">
+                    <div class="lp-te-card lp-te-search-card" data-lp-enter>
+                        <div class="lp-te-card-label"><span class="lp-te-pulse" aria-hidden="true"></span> Espace de travail</div>
+                        <div class="lp-te-search" aria-hidden="true">
+                            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+                                <circle cx="8.5" cy="8.5" r="5.5" />
+                                <path d="m13 13 4 4" />
+                            </svg>
+                            <span>Rechercher une réclamation…</span>
+                            <kbd class="lp-te-kbd">⌘ K</kbd>
+                        </div>
+                        <div class="lp-te-chips" aria-hidden="true">
+                            <span class="lp-te-chip">Déclarer</span>
+                            <span class="lp-te-chip">Suivre</span>
+                            <span class="lp-te-chip">Clôturer</span>
+                        </div>
                     </div>
-                    <ol class="lp-pipeline" data-lp-pipeline aria-label="Étapes du suivi d'une réclamation">
-                        <li class="lp-pipeline-step is-done"><span class="lp-step-dot" aria-hidden="true"></span><span class="lp-step-label">Déposée</span></li>
-                        <li class="lp-pipeline-step is-done"><span class="lp-step-dot" aria-hidden="true"></span><span class="lp-step-label">En cours</span></li>
-                        <li class="lp-pipeline-step is-done"><span class="lp-step-dot" aria-hidden="true"></span><span class="lp-step-label">Résolue</span></li>
-                        <li class="lp-pipeline-step is-active" aria-current="step"><span class="lp-step-dot" aria-hidden="true"></span><span class="lp-step-label">À approuver</span></li>
-                        <li class="lp-pipeline-step"><span class="lp-step-dot" aria-hidden="true"></span><span class="lp-step-label">Clôturée</span></li>
-                    </ol>
-                    <ul class="lp-ticket-list">
-                        <li class="lp-ticket">
-                            <span class="lp-ticket-label">Accès VPN bloqué</span>
-                            <span class="status-badge status-resolved"><i class="ti-icon ti-circle-check" aria-hidden="true"></i>Résolue</span>
-                        </li>
-                        <li class="lp-ticket">
-                            <span class="lp-ticket-label">Imprimante indisponible</span>
-                            <span class="status-badge status-resolved"><i class="ti-icon ti-circle-check" aria-hidden="true"></i>Approuvée</span>
-                        </li>
-                        <li class="lp-ticket">
-                            <span class="lp-ticket-label">Mot de passe à réinitialiser</span>
-                            <span class="status-badge status-progress"><i class="ti-icon ti-settings" aria-hidden="true"></i>En cours de traitement</span>
-                        </li>
-                    </ul>
-                    <p class="lp-gate-note"><span class="lp-gate-mark" aria-hidden="true"></span> La demande VPN est résolue et attend l'approbation du demandeur.</p>
-                </aside>
+
+                    <div class="lp-te-card lp-te-stat-card" data-lp-enter>
+                        <span class="lp-te-card-label">Rôles</span>
+                        <span class="lp-te-value">3</span>
+                        <span class="lp-te-label">Utilisateur, technicien, administrateur</span>
+                    </div>
+
+                    <div class="lp-te-card lp-te-stat-card" data-lp-enter>
+                        <span class="lp-te-card-label">Installation</span>
+                        <span class="lp-te-value">0</span>
+                        <span class="lp-te-label">HelpDesk s'utilise dans le navigateur</span>
+                    </div>
+
+                    <div class="lp-te-card lp-te-ticket-card" data-lp-enter>
+                        <div class="lp-te-card-head">
+                            <span class="lp-te-card-label">Dernières demandes</span>
+                            <span class="lp-te-note">Exemple de suivi</span>
+                        </div>
+                        <ul class="lp-ticket-list">
+                            <li class="lp-ticket">
+                                <span class="lp-ticket-label">Accès VPN bloqué</span>
+                                <span class="status-badge status-resolved"><i class="ti-icon ti-circle-check" aria-hidden="true"></i>Résolue</span>
+                            </li>
+                            <li class="lp-ticket">
+                                <span class="lp-ticket-label">Imprimante indisponible</span>
+                                <span class="status-badge status-resolved"><i class="ti-icon ti-circle-check" aria-hidden="true"></i>Approuvée</span>
+                            </li>
+                            <li class="lp-ticket">
+                                <span class="lp-ticket-label">Mot de passe à réinitialiser</span>
+                                <span class="status-badge status-progress"><i class="ti-icon ti-settings" aria-hidden="true"></i>En cours de traitement</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <aside class="lp-te-card lp-te-ledger-card" aria-labelledby="ledgerTitle" data-lp-enter>
+                        <div class="lp-ledger">
+                            <div class="lp-ledger-head">
+                                <h2 id="ledgerTitle" class="lp-ledger-caption">Exemple de suivi</h2>
+                                <span class="lp-ledger-note">1 à approuver</span>
+                            </div>
+                            <ol class="lp-pipeline" data-lp-pipeline aria-label="Étapes du suivi d'une réclamation">
+                                <li class="lp-pipeline-step is-done"><span class="lp-step-dot" aria-hidden="true"></span><span class="lp-step-label">Déposée</span></li>
+                                <li class="lp-pipeline-step is-done"><span class="lp-step-dot" aria-hidden="true"></span><span class="lp-step-label">En cours</span></li>
+                                <li class="lp-pipeline-step is-done"><span class="lp-step-dot" aria-hidden="true"></span><span class="lp-step-label">Résolue</span></li>
+                                <li class="lp-pipeline-step is-active" aria-current="step"><span class="lp-step-dot" aria-hidden="true"></span><span class="lp-step-label">À approuver</span></li>
+                                <li class="lp-pipeline-step"><span class="lp-step-dot" aria-hidden="true"></span><span class="lp-step-label">Clôturée</span></li>
+                            </ol>
+                            <p class="lp-gate-note"><span class="lp-gate-mark" aria-hidden="true"></span> La demande VPN est résolue et attend l'approbation du demandeur.</p>
+                        </div>
+                    </aside>
+                </div>
+                <div class="lp-te-footnote" aria-hidden="true">
+                    <span>01</span><span>Flux de travail connecté</span>
+                    <span>02</span><span>Statut partagé</span>
+                    <span>03</span><span>Approbation requise</span>
+                </div>
             </div>
+        </div>
     </section>
 
     <section class="lp-showcase" aria-labelledby="showcaseTitle">
@@ -192,17 +247,44 @@
 
     <section class="lp-section lp-benefits" aria-labelledby="benefitsTitle">
         <div class="lp-container">
+            <div class="lp-cap-strip" aria-hidden="true">
+                <span>01</span><span>// Capacités</span><span>Visibilité complète</span>
+            </div>
             <h2 id="benefitsTitle" class="lp-section-title">Des demandes claires, des interventions justes</h2>
-            <div class="lp-rows">
-                <article class="lp-row">
+            <div class="lp-cap-grid">
+                <article class="lp-cap-card" data-lp-enter>
+                    <div class="lp-cap-stage" aria-hidden="true">
+                        <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false">
+                            <circle cx="48" cy="48" r="34" opacity=".28" />
+                            <circle cx="48" cy="48" r="23" opacity=".45" />
+                            <circle cx="48" cy="48" r="11" opacity=".75" />
+                            <path d="M48 48 79 30" />
+                            <circle cx="79" cy="30" r="3.5" fill="currentColor" stroke="none" />
+                        </svg>
+                    </div>
                     <h3>Déclarer en quelques champs</h3>
                     <p>L'utilisateur décrit le problème, choisit son type et envoie sa demande depuis son espace.</p>
                 </article>
-                <article class="lp-row">
+                <article class="lp-cap-card" data-lp-enter>
+                    <div class="lp-cap-stage" aria-hidden="true">
+                        <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false">
+                            <path d="M14 78h68M22 78V54M38 78V34M54 78V62M70 78V42" />
+                            <path d="M18 44h18M50 24h18M50 54h18" opacity=".5" />
+                            <circle cx="38" cy="34" r="3" fill="currentColor" stroke="none" />
+                        </svg>
+                    </div>
                     <h3>Voir l'avancement d'un coup d'œil</h3>
                     <p>Le statut de chaque réclamation est visible dans le tableau de bord, avec l'historique des mises à jour.</p>
                 </article>
-                <article class="lp-row">
+                <article class="lp-cap-card" data-lp-enter>
+                    <div class="lp-cap-stage" aria-hidden="true">
+                        <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false">
+                            <rect x="24" y="18" width="48" height="60" rx="4" opacity=".45" />
+                            <rect x="32" y="12" width="48" height="60" rx="4" />
+                            <path d="M42 30h28M42 40h28M42 50h18" opacity=".65" />
+                            <path d="m62 60 5 5 10-12" />
+                        </svg>
+                    </div>
                     <h3>Intervenir au bon moment</h3>
                     <p>Les techniciens voient les demandes qui leur sont confiées et les actions restant à mener.</p>
                 </article>
@@ -220,19 +302,19 @@
         <div class="lp-container">
             <h2 id="stepsTitle" class="lp-section-title">Trois étapes, zéro complication</h2>
             <ol class="lp-path" data-lp-path>
-                <li class="lp-path-step">
+                <li class="lp-path-step" data-lp-enter>
                     <span class="lp-path-index" aria-hidden="true">01</span>
                     <span class="lp-path-schematic" aria-hidden="true"></span>
                     <h3>Créez</h3>
                     <p>Décrivez le <span class="lp-em">problème</span> depuis votre espace utilisateur.</p>
                 </li>
-                <li class="lp-path-step">
+                <li class="lp-path-step" data-lp-enter>
                     <span class="lp-path-index" aria-hidden="true">02</span>
                     <span class="lp-path-schematic" aria-hidden="true"></span>
                     <h3>Suivez</h3>
                     <p>Consultez l'<span class="lp-em">avancement</span> et les mises à jour en un coup d'œil.</p>
                 </li>
-                <li class="lp-path-step">
+                <li class="lp-path-step" data-lp-enter>
                     <span class="lp-path-index" aria-hidden="true">03</span>
                     <span class="lp-path-schematic" aria-hidden="true"></span>
                     <h3>Résolvez</h3>
@@ -245,24 +327,50 @@
     <section class="lp-section lp-proof-section" aria-labelledby="proofTitle">
         <div class="lp-container lp-proof-grid">
             <h2 id="proofTitle" class="lp-section-title">Une demande n'est jamais laissée sans suite</h2>
-            <div class="lp-proof-list">
-                <article class="lp-proof-item">
-                    <span class="lp-proof-mark" aria-hidden="true"></span>
-                    <div>
+            <div class="lp-ops-grid">
+                <article class="lp-ops-card" data-lp-enter>
+                    <div class="lp-ops-panel" aria-hidden="true">
+                        <span class="lp-ops-panel-label">Notification envoyée</span>
+                        <div class="lp-ops-bars">
+                            <span style="--lp-bar: 42%"></span><span style="--lp-bar: 68%"></span>
+                            <span style="--lp-bar: 54%"></span><span style="--lp-bar: 88%"></span>
+                            <span style="--lp-bar: 73%"></span><span style="--lp-bar: 96%"></span>
+                        </div>
+                        <span class="lp-ops-pill">Statut mis à jour</span>
+                    </div>
+                    <div class="lp-ops-copy">
+                        <span class="lp-ops-index">01</span>
                         <h3>Une notification à chaque changement</h3>
                         <p>Les personnes concernées sont averties dès qu'une réclamation change de statut.</p>
                     </div>
                 </article>
-                <article class="lp-proof-item">
-                    <span class="lp-proof-mark" aria-hidden="true"></span>
-                    <div>
+                <article class="lp-ops-card" data-lp-enter>
+                    <div class="lp-ops-panel is-history" aria-hidden="true">
+                        <span class="lp-ops-panel-label">Historique de la demande</span>
+                        <div class="lp-ops-log">
+                            <span><i></i>Déposée</span>
+                            <span><i></i>En cours</span>
+                            <span><i></i>Résolue</span>
+                            <span><i></i>À approuver</span>
+                        </div>
+                        <span class="lp-ops-pill">4 étapes conservées</span>
+                    </div>
+                    <div class="lp-ops-copy">
+                        <span class="lp-ops-index">02</span>
                         <h3>Un historique conservé</h3>
                         <p>Chaque intervention reste associée à la demande, de la prise en charge à la clôture.</p>
                     </div>
                 </article>
-                <article class="lp-proof-item">
-                    <span class="lp-proof-mark" aria-hidden="true"></span>
-                    <div>
+                <article class="lp-ops-card" data-lp-enter>
+                    <div class="lp-ops-panel is-roles" aria-hidden="true">
+                        <span class="lp-ops-panel-label">Vues par rôle</span>
+                        <div class="lp-ops-roles">
+                            <span>Utilisateur</span><span>Technicien</span><span>Administrateur</span>
+                        </div>
+                        <span class="lp-ops-pill">Accès adapté</span>
+                    </div>
+                    <div class="lp-ops-copy">
+                        <span class="lp-ops-index">03</span>
                         <h3>Une vue par rôle</h3>
                         <p>Utilisateurs, techniciens et administrateurs voient les informations utiles à leur travail.</p>
                     </div>
@@ -295,7 +403,7 @@
 
     <section class="lp-final" aria-labelledby="finalTitle">
         <div class="lp-container">
-            <div class="lp-final-inner">
+            <div class="lp-final-inner" data-lp-enter>
                 <h2 id="finalTitle">Prêt à garder le fil de chaque demande ?</h2>
                 <p>Un espace clair pour chaque rôle, du premier signalement à la clôture.</p>
                 <a class="lp-button lp-button-primary button-lg" asp-controller="Account" asp-action="Register">
@@ -366,5 +474,6 @@
 </script>
 
 @section Scripts {
+    <script src="~/js/github-cube-button.js" asp-append-version="true"></script>
     <script src="~/js/landing.js" asp-append-version="true"></script>
 }

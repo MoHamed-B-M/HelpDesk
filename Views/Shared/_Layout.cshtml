@@ -35,34 +35,30 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f5f5f7" />
+    <meta name="theme-color" content="#0f1115" />
     <meta name="text-scale" content="scale" />
     <meta name="description" content="HelpDesk - Plateforme de gestion des réclamations et du support technique." />
     <link rel="icon" type="image/png" href="~/favicon.png" asp-append-version="true" />
     <link rel="apple-touch-icon" href="~/apple-touch-icon.png" asp-append-version="true" />
     <title>@ViewData["Title"] - HelpDesk</title>
     <script>
-        // Resolve appearance and language before the first paint.
+        // Dark is the only appearance. Resolve language before the first paint
+        // and drop any stale light-mode preference from earlier sessions.
         (function () {
-            var theme = "system";
             var lang = "fr";
             try {
-                theme = localStorage.getItem("hdTheme") || theme;
                 lang = localStorage.getItem("hdLang") || lang;
+                localStorage.removeItem("hdTheme");
             } catch (error) { }
-            if (["light", "dark", "system"].indexOf(theme) === -1) {
-                theme = "system";
-            }
             lang = lang === "en" ? "en" : "fr";
-            document.documentElement.setAttribute("data-theme", theme);
-            document.documentElement.setAttribute("data-bs-theme", theme === "system" ? "auto" : theme);
+            document.documentElement.setAttribute("data-theme", "dark");
+            document.documentElement.setAttribute("data-bs-theme", "dark");
             document.documentElement.setAttribute("data-lang", lang);
             document.documentElement.setAttribute("lang", lang);
-            document.documentElement.setAttribute("style", "color-scheme:" + (theme === "dark" ? "dark" : theme === "system" ? "light dark" : "light"));
-            var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.setAttribute("style", "color-scheme:dark");
             var meta = document.querySelector('meta[name="theme-color"]');
             if (meta) {
-                meta.setAttribute("content", theme === "dark" || (theme === "system" && prefersDark) ? "#0f1115" : "#f5f5f7");
+                meta.setAttribute("content", "#0f1115");
             }
         })();
     </script>
@@ -74,9 +70,10 @@
     <link rel="stylesheet" href="~/css/tabler-icons.css" asp-append-version="true" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/auth-loader.css" asp-append-version="true" />
     @await RenderSectionAsync("Head", required: false)
 </head>
-<body class="@(isAuthPage ? "auth-page" : isLandingPage ? "landing-page-body" : "app-page") @(isDashboard ? "dashboard-page" : "")">
+<body class="@(isAuthPage ? "auth-page" : isLandingPage ? "landing-page-body" : "app-page") @(!isLandingPage && !isAuthPage ? "dashboard-page" : "")">
     <a class="skip-link" href="#mainContent">Aller au contenu principal</a>
 
     @if (isLandingPage)
@@ -223,7 +220,33 @@
                 </header>
 
                 <main id="mainContent" class="app-content">
-                    @if (TempData["SuccessMessage"] is string successMessage)
+                    @if (TempData["CreatedRequestCode"] is string createdRequestCode)
+                    {
+                        <div class="container-fluid px-3 px-lg-4 pt-4">
+                            <div class="hd-success-card" data-hd-success role="status" aria-live="polite" aria-atomic="true">
+                                <span class="hd-success-card__icon" data-hd-success-icon aria-hidden="true">
+                                    <i class="ti-icon ti-check"></i>
+                                </span>
+                                <span class="hd-success-card__body">
+                                    <strong class="hd-success-card__title">Demande envoyée</strong>
+                                    <span class="hd-success-card__message" data-hd-success-message data-i18n-skip
+                                          data-fr="Votre demande @createdRequestCode a été créée avec succès."
+                                          data-en="Your request @createdRequestCode was created successfully.">
+                                        Votre demande @createdRequestCode a été créée avec succès.
+                                    </span>
+                                </span>
+                                <button type="button" class="btn-close hd-success-card__dismiss"
+                                        data-hd-success-dismiss aria-label="Fermer"></button>
+                            </div>
+                            <noscript>
+                                <div class="alert alert-success mb-0">
+                                    <i class="ti-icon ti-circle-check me-2"></i>
+                                    Votre demande @createdRequestCode a été créée avec succès.
+                                </div>
+                            </noscript>
+                        </div>
+                    }
+                    else if (TempData["SuccessMessage"] is string successMessage)
                     {
                         <div class="container-fluid px-3 px-lg-4 pt-4">
                             <div class="alert alert-success alert-dismissible fade show hd-flash"
@@ -266,17 +289,29 @@
     <div id="hdStatusAnnouncer" class="visually-hidden" role="status"
          aria-live="polite" aria-atomic="true"></div>
 
+    <!-- Adapted from the Uiverse eye loader by mobinkakei; see wwwroot/css/auth-loader.css. -->
+    <div class="hd-login-loader" data-hd-login-loader hidden role="status" aria-live="polite" aria-busy="false">
+        <div class="hd-login-loader__panel" data-hd-login-loader-panel>
+            <span class="hd-login-loader__eye" aria-hidden="true">
+                <span class="hd-login-loader__eye-part" data-hd-loader-eye></span>
+                <span class="hd-login-loader__eye-part" data-hd-loader-eye></span>
+            </span>
+            <p class="hd-login-loader__text" data-hd-loader-text data-i18n-skip>Connexion en cours…</p>
+        </div>
+    </div>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@@8.0.0/dist/browser/signalr.min.js"></script>
-    @if (isDashboard || isAuthPage)
+    @if (isDashboard || isAuthPage || isLandingPage)
     {
         <script src="https://cdn.jsdelivr.net/npm/animejs@@3.2.2/lib/anime.min.js"></script>
     }
     <script src="~/js/motion.js" asp-append-version="true"></script>
     <script src="~/js/preferences.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/auth-loader.js" asp-append-version="true"></script>
     @if (isAuthPage)
     {
         <script src="~/js/auth-motion.js" asp-append-version="true"></script>
