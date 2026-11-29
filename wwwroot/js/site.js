@@ -1,12 +1,9 @@
-﻿// HelpDesk — Premium SaaS UI engine: motion, glassmorphism, SweetAlert2, sidebar and notifications
+﻿// HelpDesk — working behaviour: status flips, accessible tables, notifications, dialogs and shared motion.
 (function () {
     "use strict";
 
-    // ---------- Shared helpers ----------
-
-    function prefersReducedMotion() {
-        return window.matchMedia
-            && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function tr(text) {
+        return window.HDI18n ? window.HDI18n.t(text) : text;
     }
 
     function swalCustomClass() {
@@ -18,64 +15,392 @@
         };
     }
 
-    // ---------- Boot skeleton (quick cinematic transition) ----------
+    // ---------- Status vocabulary ----------
 
-    function initBootSkeleton() {
-        if (!document.getElementById("hdBootSkeleton")) {
+    var STATUS_MAP = {
+        pending: { css: "status-pending", label: "Pas encore traitée", icon: "ti-hourglass" },
+        progress: { css: "status-progress", label: "En cours de traitement", icon: "ti-settings" },
+        resolved: { css: "status-resolved", label: "Résolue", icon: "ti-circle-check" },
+        closed: { css: "status-neutral", label: "Clôturée", icon: "ti-archive" },
+        danger: { css: "status-danger", label: "Désapprouvée", icon: "ti-circle-x" }
+    };
+
+    var STATUS_BY_CLASS = {
+        "status-pending": "pending",
+        "status-progress": "progress",
+        "status-resolved": "resolved",
+        "status-neutral": "closed",
+        "status-danger": "danger"
+    };
+
+    var STATUS_BY_LABEL = {
+        "pas encore traitée": "pending",
+        "à traiter": "pending",
+        "en cours de traitement": "progress",
+        "en cours": "progress",
+        "résolue": "resolved",
+        "approuvée": "resolved",
+        "pas de solution": "closed",
+        "clôturée": "closed",
+        "désapprouvée": "danger",
+        "rejetée": "danger"
+    };
+
+    var updatedMarkerCleanupBound = false;
+
+    function statusKeyFromBadge(badge) {
+        var explicit = badge.getAttribute("data-status");
+        if (STATUS_MAP[explicit]) {
+            return explicit;
+        }
+
+        for (var className in STATUS_BY_CLASS) {
+            if (badge.classList.contains(className)) {
+                return STATUS_BY_CLASS[className];
+            }
+        }
+
+        var label = badge.textContent.replace(/\s+/g, " ").trim().toLocaleLowerCase("fr-FR");
+        return STATUS_BY_LABEL[label] || "closed";
+    }
+
+    function normalizeStatusBadges() {
+        document.querySelectorAll(".status-badge").forEach(function (badge) {
+            var key = statusKeyFromBadge(badge);
+            var meta = STATUS_MAP[key];
+
+            badge.setAttribute("data-status", key);
+            badge.textContent = "";
+
+            var icon = document.createElement("i");
+            icon.className = "ti-icon " + meta.icon;
+            icon.setAttribute("aria-hidden", "true");
+
+            var label = document.createElement("span");
+            label.className = "hd-status-label";
+            label.textContent = tr(meta.label);
+
+            badge.appendChild(icon);
+            badge.appendChild(label);
+
+            var cell = badge.closest("td, th") || badge.parentElement;
+            if (cell) {
+                cell.classList.add("hd-status-cell");
+            }
+        });
+    }
+
+    function announceStatus(message) {
+        var announcer = document.getElementById("hdStatusAnnouncer");
+        if (!announcer || !message) {
             return;
         }
 
-        document.body.classList.add("is-booting");
+        announcer.textContent = "";
         window.setTimeout(function () {
-            document.body.classList.remove("is-booting");
-        }, 380);
+            announcer.textContent = message;
+        }, 30);
     }
 
-    // ---------- Scroll reveal ----------
+    function clearUpdatedMarkers() {
+        document.querySelectorAll(".hd-updated-marker").forEach(function (marker) {
+            marker.remove();
+        });
+        document.querySelectorAll(".hd-status-cell.is-updated").forEach(function (cell) {
+            cell.classList.remove("is-updated");
+        });
+    }
 
-    function initReveal() {
-        var groups = [
-            { selector: ".stat-card", animation: "zoom-in", duration: 700 },
-            { selector: ".chart-card", animation: "fade-up", duration: 750 },
-            { selector: ".hd-card:not(.stat-card):not(.chart-card)", animation: "fade-up", duration: 700 },
-            { selector: ".hd-table", animation: "fade-up", duration: 650 },
-            { selector: ".hd-table tbody tr", animation: "fade-left", duration: 500 },
-            { selector: ".auth-feature-list li", animation: "fade-up", duration: 600 },
-            { selector: "form:not(#notificationAntiforgery):not(.d-none)", animation: "fade-up", duration: 650 }
-        ];
+    function bindUpdatedMarkerCleanup() {
+        if (updatedMarkerCleanupBound) {
+            return;
+        }
 
-        groups.forEach(function (group) {
-            document.querySelectorAll(group.selector).forEach(function (element, index) {
-                if (element.hasAttribute("data-aos")) {
+        updatedMarkerCleanupBound = true;
+        document.addEventListener("pointerdown", clearUpdatedMarkers, { once: true });
+        document.addEventListener("keydown", clearUpdatedMarkers, { once: true });
+    }
+
+    function markCellUpdated(badge) {
+        var cell = badge.closest(".hd-status-cell") || badge.parentElement;
+        if (!cell) {
+            return null;
+        }
+
+        cell.classList.add("is-updated");
+
+        var marker = cell.querySelector(".hd-updated-marker");
+        if (!marker) {
+            marker = document.createElement("span");
+            marker.className = "hd-updated-marker";
+            cell.appendChild(marker);
+        }
+
+        marker.textContent = tr("Mis à jour");
+        if (window.HDMotion && window.HDMotion.pop) {
+            window.HDMotion.pop(marker);
+        }
+        bindUpdatedMarkerCleanup();
+        return cell;
+    }
+
+    function applyStatusFlip(badge, key, reference) {
+        var meta = STATUS_MAP[key];
+        if (!badge || !meta) {
+            return;
+        }
+
+        var changed = badge.getAttribute("data-status") !== key;
+
+        badge.setAttribute("data-status", key);
+        badge.classList.remove(
+            "status-pending", "status-progress", "status-resolved", "status-neutral", "status-danger"
+        );
+        badge.classList.add(meta.css);
+
+        var icon = badge.querySelector("i");
+        if (icon) {
+            icon.className = "ti-icon " + meta.icon;
+            icon.setAttribute("aria-hidden", "true");
+        }
+
+        var label = badge.querySelector(".hd-status-label");
+        if (label) {
+            label.textContent = tr(meta.label);
+        }
+
+        if (changed && window.HDMotion && window.HDMotion.pop) {
+            window.HDMotion.pop(badge);
+        }
+
+        markCellUpdated(badge);
+        announceStatus(
+            tr("Réclamation") + " " + (reference || "") + " : " + tr(meta.label)
+        );
+    }
+
+    function statusFromMessage(message) {
+        var text = String(message || "").toLocaleLowerCase("fr-FR");
+
+        if (/clôturée|cloturée|clôtur[eé]e/.test(text)) {
+            return "closed";
+        }
+        if (/désapprouvée|desapprouvée|rejetée/.test(text)) {
+            return "danger";
+        }
+        if (/résolue|resolue/.test(text)) {
+            return "resolved";
+        }
+        if (/en cours de traitement|en cours/.test(text)) {
+            return "progress";
+        }
+        if (/pas encore traitée|à traiter/.test(text)) {
+            return "pending";
+        }
+        if (/pas de solution/.test(text)) {
+            return "closed";
+        }
+
+        return null;
+    }
+
+    function extractCode(text) {
+        var match = String(text || "").match(/\b[A-Z]{2}-\d{4}-\d+\b|\bREC-?\d+\b/i);
+        return match ? match[0] : "";
+    }
+
+    function findBadgeForNotification(item, message) {
+        var link = String((item && item.link) || "");
+        var pathMatch = link.match(/\/Details\/(\d+)/);
+        if (!pathMatch) {
+            pathMatch = window.location.pathname.match(/\/Details\/(\d+)/);
+        }
+
+        if (pathMatch) {
+            var id = pathMatch[1];
+            var rows = document.querySelectorAll("tr");
+            for (var index = 0; index < rows.length; index += 1) {
+                var row = rows[index];
+                if (row.querySelector('a[href*="/Details/' + id + '"]')) {
+                    var rowBadge = row.querySelector(".status-badge");
+                    if (rowBadge) {
+                        return rowBadge;
+                    }
+                }
+            }
+
+            if (window.location.pathname.indexOf("/Details/" + id) !== -1) {
+                return document.querySelector(".status-badge");
+            }
+        }
+
+        var code = extractCode(message) || extractCode(link);
+        if (code) {
+            var rowsByCode = document.querySelectorAll("tr");
+            for (var rowIndex = 0; rowIndex < rowsByCode.length; rowIndex += 1) {
+                if (rowsByCode[rowIndex].textContent.indexOf(code) !== -1) {
+                    var codeBadge = rowsByCode[rowIndex].querySelector(".status-badge");
+                    if (codeBadge) {
+                        return codeBadge;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    function handleStatusNotification(item) {
+        var message = String((item && item.message) || "");
+        if (!message) {
+            return;
+        }
+
+        var badge = findBadgeForNotification(item, message);
+        if (!badge) {
+            return;
+        }
+
+        var reference = extractCode(message) || extractCode(item && item.link) || "";
+        var key = statusFromMessage(message);
+
+        if (key) {
+            applyStatusFlip(badge, key, reference);
+            return;
+        }
+
+        if (/nouvelle réclamation|assignée|prise en charge/.test(message.toLocaleLowerCase("fr-FR"))) {
+            markCellUpdated(badge);
+            announceStatus(tr("Réclamation") + " " + reference + " " + tr("mise à jour."));
+        }
+    }
+
+    // ---------- Adaptive tables ----------
+
+    function initTables() {
+        document.querySelectorAll(".table-responsive").forEach(function (wrapper) {
+            var table = wrapper.querySelector("table");
+            if (!table || wrapper.getAttribute("data-hd-table-ready") === "true") {
+                return;
+            }
+
+            wrapper.setAttribute("data-hd-table-ready", "true");
+
+            if (!wrapper.hasAttribute("tabindex")) {
+                wrapper.setAttribute("tabindex", "0");
+            }
+
+            if (!wrapper.hasAttribute("role")) {
+                wrapper.setAttribute("role", "region");
+            }
+
+            var heading = wrapper.closest(".hd-card")
+                ? wrapper.closest(".hd-card").querySelector(".hd-card-header h2")
+                : null;
+            var label = heading ? heading.textContent.replace(/\s+/g, " ").trim() : tr("Tableau de données");
+
+            if (!wrapper.hasAttribute("aria-label")) {
+                wrapper.setAttribute("aria-label", label + " — tableau");
+            }
+
+            if (!table.querySelector("caption")) {
+                var caption = document.createElement("caption");
+                caption.className = "visually-hidden";
+                caption.textContent = label;
+                table.insertBefore(caption, table.firstChild);
+            }
+
+            var headers = Array.from(table.querySelectorAll("thead th")).map(function (header) {
+                header.setAttribute("scope", "col");
+                return header.textContent.replace(/\s+/g, " ").trim();
+            });
+
+            Array.from(table.querySelectorAll("tbody tr")).forEach(function (row) {
+                var firstCell = row.children.length > 1 ? row.querySelector("td") : null;
+
+                if (firstCell && !firstCell.hasAttribute("colspan")) {
+                    var rowHeader = document.createElement("th");
+                    rowHeader.innerHTML = firstCell.innerHTML;
+                    Array.from(firstCell.attributes).forEach(function (attribute) {
+                        rowHeader.setAttribute(attribute.name, attribute.value);
+                    });
+                    rowHeader.setAttribute("scope", "row");
+                    firstCell.parentNode.replaceChild(rowHeader, firstCell);
+                }
+
+                Array.from(row.children).forEach(function (cell, index) {
+                    if (cell.tagName !== "TD" && cell.tagName !== "TH") {
+                        return;
+                    }
+
+                    var header = headers[index] || label;
+
+                    if (cell.tagName === "TH") {
+                        cell.setAttribute("scope", "row");
+                        return;
+                    }
+
+                    cell.setAttribute("data-label", header);
+
+                    if (!cell.querySelector("a, button, input, select, textarea")) {
+                        cell.setAttribute(
+                            "aria-label",
+                            header + " : " + cell.textContent.replace(/\s+/g, " ").trim()
+                        );
+                    }
+                });
+            });
+        });
+    }
+
+    function initIconLabels() {
+        document.querySelectorAll("a[title], button[title]").forEach(function (control) {
+            var title = control.getAttribute("title");
+            if (!title || control.hasAttribute("aria-label") || control.textContent.trim()) {
+                return;
+            }
+
+            control.setAttribute("aria-label", title);
+        });
+    }
+
+    function initValidationStates() {
+        document.querySelectorAll(".validation-summary-errors").forEach(function (summary) {
+            if (!summary.textContent.trim() || summary.hasAttribute("tabindex")) {
+                return;
+            }
+
+            summary.setAttribute("tabindex", "-1");
+            summary.focus({ preventScroll: true });
+        });
+
+        document.querySelectorAll("form").forEach(function (form) {
+            Array.from(form.querySelectorAll("input, select, textarea")).forEach(function (control) {
+                if (control.type === "hidden" || control.type === "submit" || control.type === "button") {
                     return;
                 }
 
-                element.setAttribute("data-aos", group.animation);
-                element.setAttribute("data-aos-duration", String(group.duration));
-                element.setAttribute("data-aos-delay", String(Math.min(index * 55, 350)));
-                element.setAttribute("data-aos-once", "true");
+                if (control.classList.contains("input-validation-error")) {
+                    control.setAttribute("aria-invalid", "true");
+                }
+
+                control.addEventListener("invalid", function () {
+                    control.setAttribute("aria-invalid", "true");
+                });
+
+                control.addEventListener("input", function () {
+                    if (!control.classList.contains("input-validation-error") && control.checkValidity()) {
+                        control.removeAttribute("aria-invalid");
+                    }
+                });
+
+                control.addEventListener("blur", function () {
+                    if (control.value && !control.classList.contains("input-validation-error") && control.checkValidity()) {
+                        control.removeAttribute("aria-invalid");
+                    }
+                });
             });
         });
-
-        if (window.AOS) {
-            window.AOS.init({
-                duration: 700,
-                easing: "ease-out-quart",
-                offset: 35,
-                delay: 40,
-                once: true,
-                disable: prefersReducedMotion()
-            });
-
-            window.setTimeout(function () {
-                if (window.AOS.refreshHard) {
-                    window.AOS.refreshHard();
-                }
-            }, 250);
-        } else {
-            // CSS fallback so content is never left invisible if the CDN is blocked.
-            document.documentElement.classList.add("no-aos");
-        }
     }
 
     // ---------- Collapsible sidebar ----------
@@ -85,13 +410,17 @@
 
         if (toggle) {
             var stored = null;
+
             try {
                 stored = window.localStorage.getItem("hdSidebarCollapsed");
             } catch (error) {
                 stored = null;
             }
 
+            // Collapse is an instant state change. The grid width is layout,
+            // so it is never animated; only HDMotion-owned transforms move.
             var collapsed = stored === "true";
+
             document.body.classList.toggle("sidebar-collapsed", collapsed);
             toggle.classList.toggle("is-collapsed", collapsed);
             toggle.setAttribute("aria-pressed", String(collapsed));
@@ -107,10 +436,6 @@
                 } catch (error) {
                     // Storage can be disabled; the visual toggle still works.
                 }
-
-                if (window.AOS && window.AOS.refreshHard) {
-                    window.AOS.refreshHard();
-                }
             });
         }
 
@@ -124,11 +449,12 @@
             var href = (link.getAttribute("href") || "").split("?")[0].replace(/\/$/, "");
             if (href && href !== "/" && (path === href || path.indexOf(href + "/") === 0)) {
                 link.classList.add("active");
+                link.setAttribute("aria-current", "page");
             }
         });
     }
 
-    // ---------- SweetAlert2 flash messages ----------
+    // ---------- SweetAlert2 flash messages and confirmations ----------
 
     function initFlashMessages() {
         var flashes = document.querySelectorAll("[data-hd-flash]");
@@ -159,8 +485,6 @@
         });
     }
 
-    // ---------- SweetAlert2 confirmations ----------
-
     function initConfirmations() {
         document.querySelectorAll("form[data-confirm]").forEach(function (form) {
             if (form.getAttribute("data-hd-confirm-bound") === "true") {
@@ -176,7 +500,7 @@
                 event.preventDefault();
                 event.stopImmediatePropagation();
 
-                var message = form.getAttribute("data-confirm") || "Êtes-vous sûr ?";
+                var message = form.getAttribute("data-confirm") || tr("Êtes-vous sûr ?");
 
                 function proceed() {
                     form.setAttribute("data-hd-confirmed", "true");
@@ -198,12 +522,12 @@
                 }
 
                 window.Swal.fire({
-                    title: "Confirmer l'action",
+                    title: tr("Confirmer l'action"),
                     text: message,
                     icon: "warning",
                     showCancelButton: true,
-                    confirmButtonText: "Oui, continuer",
-                    cancelButtonText: "Annuler",
+                    confirmButtonText: tr("Oui, continuer"),
+                    cancelButtonText: tr("Annuler"),
                     reverseButtons: true,
                     focusCancel: true,
                     customClass: swalCustomClass()
@@ -216,23 +540,15 @@
         });
     }
 
-    // ---------- Submit feedback ----------
-
     function initSubmitFeedback() {
         document.addEventListener("submit", function (event) {
             var form = event.target;
 
-            if (!(form instanceof HTMLFormElement)) {
-                return;
-            }
-
-            if (event.defaultPrevented
+            if (!(form instanceof HTMLFormElement)
+                || event.defaultPrevented
                 || form.hasAttribute("data-no-loader")
-                || form.id === "notificationAntiforgery") {
-                return;
-            }
-
-            if ((form.method || "get").toLowerCase() !== "post") {
+                || form.id === "notificationAntiforgery"
+                || (form.method || "get").toLowerCase() !== "post") {
                 return;
             }
 
@@ -247,69 +563,33 @@
                 return;
             }
 
-            document.body.classList.add("is-loading");
+            form.classList.add("is-submitting");
             if (submit) {
                 submit.disabled = true;
             }
 
-            if (window.Swal) {
-                window.Swal.fire({
-                    title: "Traitement en cours…",
-                    text: "Veuillez patienter.",
-                    allowOutsideClick: false,
-                    allowEscapeKey: false,
-                    showConfirmButton: false,
-                    customClass: swalCustomClass(),
-                    didOpen: function () {
-                        window.Swal.showLoading();
-                    }
-                });
-            }
-
             // Never leave the UI blocked if navigation is interrupted.
             window.setTimeout(function () {
-                document.body.classList.remove("is-loading");
+                form.classList.remove("is-submitting");
                 if (submit) {
                     submit.disabled = false;
-                }
-                if (window.Swal) {
-                    window.Swal.close();
                 }
             }, 12000);
         });
 
         window.addEventListener("pageshow", function (event) {
-            if (event.persisted) {
-                document.body.classList.remove("is-loading");
-                if (window.Swal) {
-                    window.Swal.close();
-                }
+            if (!event.persisted) {
+                return;
             }
+
+            document.querySelectorAll("form.is-submitting").forEach(function (form) {
+                form.classList.remove("is-submitting");
+                var submit = form.querySelector('[type="submit"]');
+                if (submit) {
+                    submit.disabled = false;
+                }
+            });
         });
-    }
-
-    // ---------- Login visual particles ----------
-
-    function initAuthParticles() {
-        var host = document.querySelector(".auth-particles");
-        if (!host || host.childElementCount > 0) {
-            return;
-        }
-
-        for (var index = 0; index < 26; index++) {
-            var particle = document.createElement("span");
-            var size = (4 + Math.random() * 8).toFixed(1);
-
-            particle.className = "auth-particle";
-            particle.style.left = (Math.random() * 100).toFixed(2) + "%";
-            particle.style.top = (Math.random() * 100).toFixed(2) + "%";
-            particle.style.width = size + "px";
-            particle.style.height = size + "px";
-            particle.style.animationDelay = (-Math.random() * 12).toFixed(2) + "s";
-            particle.style.animationDuration = (9 + Math.random() * 10).toFixed(2) + "s";
-
-            host.appendChild(particle);
-        }
     }
 
     // ---------- Password reveal toggle ----------
@@ -326,42 +606,15 @@
                 input.type = shouldShow ? "text" : "password";
                 button.classList.toggle("is-visible", shouldShow);
 
-                var label = shouldShow ? "Masquer le mot de passe" : "Afficher le mot de passe";
+                var label = shouldShow ? tr("Masquer le mot de passe") : tr("Afficher le mot de passe");
                 button.setAttribute("aria-label", label);
                 button.setAttribute("title", label);
 
                 var icon = button.querySelector("i");
                 if (icon) {
-                    icon.className = shouldShow ? "bi bi-eye-slash" : "bi bi-eye";
+                    icon.className = shouldShow ? "ti-icon ti-eye-closed" : "ti-icon ti-eye";
                 }
             });
-        });
-    }
-
-    // ---------- Button ripple ----------
-
-    function initButtonRipples() {
-        document.addEventListener("click", function (event) {
-            if (!(event.target instanceof Element)) {
-                return;
-            }
-
-            var button = event.target.closest(".btn");
-            if (!button || button.disabled || prefersReducedMotion()) {
-                return;
-            }
-
-            var rect = button.getBoundingClientRect();
-            var ripple = document.createElement("span");
-
-            ripple.className = "btn-ripple";
-            ripple.style.left = (event.clientX - rect.left) + "px";
-            ripple.style.top = (event.clientY - rect.top) + "px";
-
-            button.appendChild(ripple);
-            window.setTimeout(function () {
-                ripple.remove();
-            }, 650);
         });
     }
 
@@ -440,7 +693,8 @@
         var icon = document.createElement("span");
         icon.className = "notification-icon";
         var iconGlyph = document.createElement("i");
-        iconGlyph.className = "bi " + (item.isRead ? "bi-envelope-open" : "bi-envelope-fill");
+        iconGlyph.className = "ti-icon " + (item.isRead ? "ti-mail-opened" : "ti-mail-filled");
+        iconGlyph.setAttribute("aria-hidden", "true");
         icon.appendChild(iconGlyph);
 
         var content = document.createElement("span");
@@ -463,6 +717,7 @@
         if (!item.isRead) {
             var dot = document.createElement("span");
             dot.className = "notification-dot";
+            dot.setAttribute("aria-hidden", "true");
             wrapper.appendChild(dot);
         }
 
@@ -479,7 +734,7 @@
         if (!items || !items.length) {
             var empty = document.createElement("p");
             empty.className = "notification-empty mb-0";
-            empty.textContent = "Aucune notification.";
+            empty.textContent = tr("Aucune notification.");
             notificationState.list.appendChild(empty);
             return;
         }
@@ -517,8 +772,8 @@
 
         var toastElement = document.createElement("div");
         toastElement.className = "toast align-items-center text-bg-dark border-0";
-        toastElement.setAttribute("role", "alert");
-        toastElement.setAttribute("aria-live", "assertive");
+        toastElement.setAttribute("role", "status");
+        toastElement.setAttribute("aria-live", "polite");
         toastElement.setAttribute("aria-atomic", "true");
 
         var flex = document.createElement("div");
@@ -529,7 +784,7 @@
 
         var title = document.createElement("div");
         title.className = "fw-semibold small";
-        title.textContent = "Nouvelle notification";
+        title.textContent = "Notification";
 
         var message = document.createElement("div");
         message.className = "small mt-1";
@@ -602,9 +857,9 @@
                     if (dot) {
                         dot.remove();
                     }
-                    var icon = element.querySelector(".bi");
+                    var icon = element.querySelector(".ti-icon");
                     if (icon) {
-                        icon.className = "bi bi-envelope-open";
+                        icon.className = "ti-icon ti-mail-opened";
                     }
                 }
 
@@ -640,7 +895,7 @@
                     notificationState.list.textContent = "";
                     var error = document.createElement("p");
                     error.className = "notification-empty mb-0";
-                    error.textContent = "Notifications indisponibles.";
+                    error.textContent = tr("Notifications indisponibles.");
                     notificationState.list.appendChild(error);
                 }
             });
@@ -689,6 +944,7 @@
                     setUnreadBadge(notificationState.unreadCount + 1);
                 }
 
+                handleStatusNotification(item);
                 prependNotification(item);
                 showNotificationToast(item);
             });
@@ -703,18 +959,130 @@
         loadRecentNotifications();
     }
 
+    // ---------- Shared motion engine ----------
+
+    function canAnimeTarget(element) {
+        if (!element || !window.HDMotion || !window.HDMotion.canAnimate(element)) { return false; }
+        if (element.classList.contains("hd-anime-static") || element.hasAttribute("data-anime-static")) {
+            return false;
+        }
+        // Canvas and table surfaces can glitch under a transform; leave them static.
+        if (element.querySelector("canvas, svg, .table-responsive, .chart-canvas-wrap")) { return false; }
+        return true;
+    }
+
+    function initAnimeEntrance() {
+        var anime = window.anime;
+        if (!anime || typeof anime.set !== "function" || !window.HDMotion || window.HDMotion.reduced()) {
+            return;
+        }
+
+        var targets = Array.prototype.slice.call(document.querySelectorAll("[data-anime-enter]"))
+            .filter(canAnimeTarget);
+        if (!targets.length) { return; }
+
+        function clear() {
+            targets.forEach(function (element) {
+                element.style.removeProperty("opacity");
+                element.style.removeProperty("transform");
+            });
+        }
+
+        anime.set(targets, { opacity: 0, translateY: 12, scale: 0.992 });
+        anime({
+            targets: targets,
+            opacity: [0, 1],
+            translateY: [12, 0],
+            scale: [0.992, 1],
+            duration: 520,
+            delay: anime.stagger ? anime.stagger(55, { start: 40 }) : 40,
+            easing: "easeOutCubic",
+            complete: clear
+        });
+
+        var reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+        function stopForReduced() {
+            if (!reduceQuery || !reduceQuery.matches) { return; }
+            if (typeof anime.remove === "function") { anime.remove(targets); }
+            clear();
+        }
+
+        if (reduceQuery) {
+            if (typeof reduceQuery.addEventListener === "function") {
+                reduceQuery.addEventListener("change", stopForReduced);
+            } else if (typeof reduceQuery.addListener === "function") {
+                reduceQuery.addListener(stopForReduced);
+            }
+        }
+    }
+
+    function initMotion() {
+        var motion = window.HDMotion;
+        if (!motion) {
+            return;
+        }
+
+        // Sticky chrome and blurred surfaces stay static: the safety gate in
+        // HDMotion refuses them, so no scroll/blur/layout animation is attempted.
+        // Pointer-down feedback on every working control.
+        motion.bindPress(document.querySelectorAll(
+            ".btn:not(:disabled), .app-icon-btn, .hd-pref-btn, .sidebar-link, .user-menu"
+        ));
+
+        // Dashboard banner and KPI tiles use Anime.js for a transform/opacity-only
+        // entrance. The canvas, table and rail surfaces stay out of that pass.
+        initAnimeEntrance();
+
+        // Working content settles into place in reading order. Auth forms stay immediate.
+        if (document.body.classList.contains("app-page")) {
+            var work = Array.prototype.slice.call(
+                document.querySelectorAll(".page-heading:not([data-anime-enter]), .hd-card:not([data-anime-enter])")
+            );
+
+            if (work.length) {
+                work.forEach(function (element) {
+                    element.setAttribute("data-motion-reveal", "");
+                });
+                motion.reveal(work, {
+                    stagger: 0.045,
+                    response: 0.68,
+                    rootMargin: "0px 0px -6% 0px",
+                    threshold: 0.08
+                });
+            }
+
+            // Phone tables are card stacks, so rows can settle in reading order.
+            var narrow = window.matchMedia && window.matchMedia("(max-width: 767.98px)").matches;
+            if (narrow) {
+                var rows = Array.prototype.slice.call(document.querySelectorAll(".hd-table tbody tr"));
+                if (rows.length) {
+                    rows.forEach(function (row) {
+                        row.setAttribute("data-motion-reveal", "");
+                    });
+                    motion.reveal(rows, {
+                        stagger: 0.02,
+                        response: 0.72,
+                        rootMargin: "0px 0px -4% 0px",
+                        threshold: 0.02
+                    });
+                }
+            }
+        }
+    }
+
     // ---------- Bootstrap ----------
 
     function init() {
-        initBootSkeleton();
-        initReveal();
+        normalizeStatusBadges();
+        initTables();
+        initIconLabels();
+        initValidationStates();
         initSidebar();
+        initMotion();
         initFlashMessages();
         initConfirmations();
         initSubmitFeedback();
-        initAuthParticles();
         initPasswordToggles();
-        initButtonRipples();
         initNotifications();
     }
 
