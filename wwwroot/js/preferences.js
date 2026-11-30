@@ -514,6 +514,8 @@
     "Connexion terminée": "Signed in",
     "Voir HelpDesk sur GitHub": "View HelpDesk on GitHub",
     "Voir le projet sur GitHub": "View the project on GitHub",
+    "Voir le projet": "View the project",
+    "Sur GitHub": "On GitHub",
     "Inscription": "Registration",
     "Navigation": "Navigation",
     "Compte": "Account",
