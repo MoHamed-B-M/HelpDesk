@@ -8,7 +8,33 @@ Dates use `YYYY-MM-DD`. Commit hashes are included so each entry can be traced i
 
 ## [Unreleased] — 2026-11-30 — working tree
 
-> Not committed and not pushed yet. These are the fixes made after the full-web QA pass.
+> Not committed and not pushed yet.
+
+### Fixed
+
+- **Admin role changes to `Technicien` now work, including self-edits.** `AdminController.EditUser` no longer blocks an admin from changing their own role away from `Admin`. It keeps the Identity role and `ApplicationUser.Role` in sync, updates the security stamp so stale sign-in cookies cannot keep the old role, and refreshes the current user's cookie when editing themselves. If the edited user is the signed-in admin, the app redirects to the dashboard for the new role instead of back to the now-inaccessible admin area.
+- **Role-change messaging is clear in FR/EN.** `Views/Admin/EditUser.cshtml` and `wwwroot/js/preferences.js` now explain re-authentication and the self-edit redirect instead of the removed self-edit restriction.
+
+### Verification
+
+- `dotnet build --no-restore`: **0 warnings, 0 errors**.
+- Admin editing another user: changing `Utilisateur Demo` from `Utilisateur` to `Technicien` updated both `AspNetUserRoles` and `AspNetUsers.Role` and rotated the security stamp; QA data restored afterwards.
+- Admin self-edit: changing `admin@helpdesk.com` from `Admin` to `Technicien` redirected to `/Technician/Dashboard`; QA data restored and the admin session reset.
+
+### Preserved constraints
+
+- Dark-only interface; no light/system theme toggle.
+- FR/EN language toggle and French-first copy remain intact.
+- Literal `{{lien_conditions_utilisation}}` in the landing footer remains unchanged.
+- All routes and role guards remain unchanged.
+- CSS animations/transitions and `scroll-behavior` remain globally disabled; motion stays JS-driven through `HDMotion`.
+- Uiverse-derived elements keep their exact credit comments, scoped/renamed classes, visuals, animations, and behavior.
+
+---
+
+## [1.2.1] — 2026-11-30 — `ad52b0d`
+
+**Fix technician action binding, PDF export, landing cube copy, and add full changelog**
 
 ### Fixed
 

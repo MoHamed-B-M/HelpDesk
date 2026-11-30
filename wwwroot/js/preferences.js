@@ -61,7 +61,7 @@
     "Réclamations": "Requests",
     "Aucune réclamation à afficher pour le moment.": "No requests to display yet.",
     "Voir tout": "View all",
-    "Vous ne pouvez pas retirer votre propre rôle administrateur.": "You cannot remove your own administrator role.",
+    "Après un changement de rôle, l'utilisateur concerné devra se reconnecter. Si vous modifiez votre propre rôle, vous serez redirigé vers votre nouveau tableau de bord.": "After a role change, the affected user will need to sign in again. If you change your own role, you will be redirected to your new dashboard.",
     "Imprimante indisponible": "Printer unavailable",
     "Accès VPN bloqué": "VPN access blocked",
     "Mot de passe à réinitialiser": "Password needs resetting",
@@ -577,6 +577,9 @@
         { re: /^(\d+)\s+réclamation\(s\)\s+résolue\(s\)$/, to: "$1 resolved requests" },
         { re: /^Taux de résolution\s*:\s*(\d+)\s*%$/, to: "Resolution rate: $1%" },
         { re: /^Taux de clôture\s*:\s*(\d+)\s*%$/, to: "Closure rate: $1%" },
+        { re: /^L'utilisateur (.+) a été mis à jour\. Votre session utilise maintenant votre nouveau rôle\.$/, to: "User $1 has been updated. Your session now uses your new role." },
+        { re: /^L'utilisateur (.+) a été mis à jour\. L'utilisateur devra se reconnecter pour utiliser son nouveau rôle\.$/, to: "User $1 has been updated. The user will need to sign in again to use their new role." },
+        { re: /^L'utilisateur (.+) a été mis à jour\.$/, to: "User $1 has been updated." },
         { re: /^Bonjour,\s*(.+)$/, to: "Hello, $1" }
     ];
 
